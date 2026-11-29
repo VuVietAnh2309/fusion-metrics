@@ -10,6 +10,11 @@ All notable changes to this project are documented here. The format follows
   [0, 255] — the most common cause of near-zero Q_ABF / SSIM values. New `check_range()` helper; `check=False`
   turns the check off.
 - Unit-test suite (`tests/`, pytest) run in CI next to the MATLAB/Octave self-test.
+- CLI `--dirs` summary reports mean ± sample standard deviation (`"std"` key in `--json` output), the form
+  usually reported in paper tables.
+
+### Fixed
+- CLI `--dirs` on a folder without images now exits with an error instead of printing `nan` means.
 
 ### Documentation
 - State the measured size of the gray-conversion effect (small) and of scale mismatches (large); link the write-up
