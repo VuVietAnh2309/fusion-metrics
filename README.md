@@ -131,7 +131,7 @@ enhancement in night vision”*, IEEE TPAMI 2012. **Please cite the original pap
 # one fused image
 fusion-metrics MRI.png PET.png fused.png --preset feature
 
-# a whole method: files matched by name across three folders -> per-image CSV + mean
+# a whole method: files matched by name across three folders -> per-image CSV + mean ± std
 fusion-metrics --dirs data/MRI data/PET results/MyMethod --preset all --csv mymethod.csv
 
 fusion-metrics --list        # metrics and presets

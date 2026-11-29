@@ -41,7 +41,7 @@ Dòng lệnh:
 
 ```bash
 fusion-metrics MRI.png PET.png fused.png --preset feature
-fusion-metrics --dirs data/MRI data/PET results/MyMethod --csv mymethod.csv   # chấm cả thư mục
+fusion-metrics --dirs data/MRI data/PET results/MyMethod --csv mymethod.csv   # chấm cả thư mục (in mean ± std)
 python verify/selftest.py                                                     # tự kiểm tra, in "ALL OK"
 ```
 

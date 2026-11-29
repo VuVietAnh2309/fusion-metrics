@@ -5,7 +5,8 @@
 Score one fused image:
     fusion-metrics A.png B.png fused.png [--preset feature | --metrics Q_ABF Q_MI] [--json]
 
-Score a whole method (files matched by name across three folders) and write a CSV:
+Score a whole method (files matched by name across three folders) and write a CSV; the summary
+gives mean ± sample standard deviation over the images:
     fusion-metrics --dirs srcA/ srcB/ fused/ --preset all --csv results.csv
 """
 import argparse
@@ -60,6 +61,8 @@ def main(argv=None):
     if args.dirs:
         da, db, df = args.dirs
         stems = sorted(os.path.splitext(f)[0] for f in os.listdir(df) if f.lower().endswith(EXTS))
+        if not stems:
+            _parser().error(f"no images ({', '.join(EXTS)}) found in {df}")
         rows = []
         for i, s in enumerate(stems, 1):
             r = evaluate(read(_find(da, s)), read(_find(db, s)), read(_find(df, s)), names)
@@ -72,7 +75,8 @@ def main(argv=None):
                 w.writeheader()
                 w.writerows(rows)
         mean = {n: float(np.mean([r[n] for r in rows])) for n in names}
-        result = {"n_images": len(rows), "mean": mean}
+        std = {n: float(np.std([r[n] for r in rows], ddof=1)) if len(rows) > 1 else 0.0 for n in names}
+        result = {"n_images": len(rows), "mean": mean, "std": std}
     elif len(args.images) == 3:
         result = evaluate(*(read(p) for p in args.images), names)
     else:
@@ -81,11 +85,13 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        scores = result.get("mean", result)
         if "n_images" in result:
-            print(f"mean over {result['n_images']} images")
-        for k, v in scores.items():
-            print(f"{k:12s} {v:.6f}")
+            print(f"mean ± std (sample) over {result['n_images']} images")
+            for k, v in result["mean"].items():
+                print(f"{k:12s} {v:.6f} ± {result['std'][k]:.6f}")
+        else:
+            for k, v in result.items():
+                print(f"{k:12s} {v:.6f}")
     return 0
 
 
