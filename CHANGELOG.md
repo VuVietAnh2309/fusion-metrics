@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- PyPI page links to the API docs, CHANGELOG, release notes and the Zenodo DOI.
+
 ## [1.4.0] — 2026-11-30
 
 ### Changed
