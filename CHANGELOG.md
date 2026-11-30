@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-11-30
+
 ### Changed
 - `Q_H` is ~4.4× faster (1.18 s → 0.27 s on 256×256): the local-entropy maps sort each 7×7 window and
   sum the occupied bins in ascending order instead of building a 256-bin histogram per window.
@@ -90,7 +92,8 @@ All notable changes to this project are documented here. The format follows
 - `fusion-metrics` command-line tool (single image or whole folders → CSV/JSON).
 - Self-test against Octave reference values; CI on Python 3.10–3.13; PyPI release via Trusted Publishing.
 
-[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.0.1...v1.1.0

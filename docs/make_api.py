@@ -122,6 +122,15 @@ def main():
            "{" + ", ".join(f"'{k}': {vals[k]:.6f}" for k in fm.PRESETS["feature"]) + "}", "```", "",
            "### `evaluate_files(path_a, path_b, path_f, names=None, reader=None) -> dict[str, float]`", "",
            "Same as `evaluate`, reading the three image files with `reader` (default `read_gray`).", "",
+           "### `evaluate_dirs(dir_a, dir_b, dir_f, names=None, reader=None, jobs=1, progress=None) -> list[dict]`", "",
+           "Score every fused image in `dir_f` against the same-named sources in `dir_a` / `dir_b`; one dict per image "
+           "(`{'image': stem, metric: value, ...}`) in file-name order. `jobs > 1` uses that many worker processes "
+           "(`jobs <= 0`: one per CPU core) with results identical to `jobs=1`; `progress(done, total, stem)` is called "
+           "after each image. The CLI's `--dirs ... -j N` uses it.", "",
+           "### `check_range(*images) -> bool`", "",
+           "Input checks run by `evaluate()`: raises `ValueError` for NaN / Inf pixels, warns `ConstantImageWarning` for "
+           "a single-grey-level image (correlation-type metrics are then undefined) and `ScaleMismatchWarning` for "
+           "images that look normalised to [0, 1].", "",
            "### `read_gray(path) -> np.ndarray[uint8]` · `read_gray_cv(path)` · `rgb2gray(rgb)`", "",
            "Image readers and MATLAB's exact `rgb2gray` (coefficients 0.298936, 0.587043, 0.114021, rounded).", "",
            "### `METRICS`, `PRESETS`", "",
