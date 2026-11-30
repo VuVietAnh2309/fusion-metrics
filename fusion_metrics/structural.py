@@ -192,16 +192,27 @@ def Q_C(A, B, F):
 # ---------------------------------------------------------------- Q_H.m
 def _local_entropy_u8(img, w=7):
     """local_entropy_u8 in Q_H.m: entropy (bits) of the uint8 levels in every w x w window
-    ('valid' positions), with MATLAB's summation order over the occupied bins."""
-    lvl = np.clip(mround(img), 0, 255).astype(np.int64)
+    ('valid' positions), with MATLAB's summation order over the occupied bins.
+
+    Each window's levels are sorted, so equal levels form runs in ascending order; the run
+    lengths are the occupied histogram bins in the same order as Q_H.m's 0..255 loop. Their
+    p*log2(p) terms are summed left to right with the empty slots contributing exact zeros, so
+    the result is bit-identical to the 256-bin histogram while touching w*w values per window
+    instead of 256."""
     from numpy.lib.stride_tricks import sliding_window_view
-    win = sliding_window_view(lvl, (w, w)).reshape(-1, w * w)
-    n = win.shape[0]
-    counts = np.zeros((n, 256))
-    np.add.at(counts, (np.repeat(np.arange(n), w * w), win.ravel()), 1)
-    p = counts / (w * w)
-    terms = np.zeros_like(p)
-    nz = p > 0
+    lvl = np.clip(mround(img), 0, 255).astype(np.int16)
+    n = w * w
+    win = np.sort(sliding_window_view(lvl, (w, w)).reshape(-1, n), axis=1)
+    last = np.ones(win.shape, dtype=bool)                 # last element of each run of equal levels
+    last[:, :-1] = win[:, 1:] != win[:, :-1]
+    first = np.ones(win.shape, dtype=bool)
+    first[:, 1:] = last[:, :-1]
+    idx = np.arange(n)
+    run_start = np.maximum.accumulate(np.where(first, idx, 0), axis=1)
+    count = np.where(last, idx - run_start + 1, 0)
+    p = count / n
+    terms = np.zeros(p.shape)
+    nz = count > 0
     terms[nz] = p[nz] * np.log2(p[nz])
     E = -np.cumsum(terms, axis=1)[:, -1]
     return E.reshape(lvl.shape[0] - w + 1, lvl.shape[1] - w + 1)

@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `Q_H` is ~4.4× faster (1.18 s → 0.27 s on 256×256): the local-entropy maps sort each 7×7 window and
+  sum the occupied bins in ascending order instead of building a 256-bin histogram per window.
+  Results are bit-identical to 1.3.0.
+
 ### Added
 - `evaluate()` / `check_range()` raise `ValueError` when an image contains NaN or Inf (e.g. a diverged fusion
   network), instead of silently returning NaN for every metric.
