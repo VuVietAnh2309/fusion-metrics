@@ -7,19 +7,16 @@ Score one fused image:
 
 Score a whole method (files matched by name across three folders) and write a CSV; the summary
 gives mean ± sample standard deviation over the images:
-    fusion-metrics --dirs srcA/ srcB/ fused/ --preset all --csv results.csv
+    fusion-metrics --dirs srcA/ srcB/ fused/ --preset all --csv results.csv --jobs 4
 """
 import argparse
 import csv
 import json
-import os
 import sys
 
 import numpy as np
 
-from . import METRICS, PRESETS, __version__, evaluate, read_gray, read_gray_cv
-
-EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff")
+from . import METRICS, PRESETS, __version__, evaluate, evaluate_dirs, read_gray, read_gray_cv
 
 
 def _parser():
@@ -35,17 +32,11 @@ def _parser():
                    help="gray conversion: MATLAB rgb2gray (default) or OpenCV")
     p.add_argument("--json", action="store_true", help="print JSON instead of a table")
     p.add_argument("--csv", metavar="FILE", help="with --dirs: write per-image scores to FILE")
+    p.add_argument("-j", "--jobs", type=int, default=1, metavar="N",
+                   help="with --dirs: score N images in parallel (0 = one per CPU core; same results)")
     p.add_argument("--list", action="store_true", help="list metrics and presets, then exit")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
-
-
-def _find(folder, stem):
-    for ext in EXTS:
-        path = os.path.join(folder, stem + ext)
-        if os.path.exists(path):
-            return path
-    raise FileNotFoundError(f"no image named '{stem}' in {folder}")
 
 
 def main(argv=None):
@@ -59,15 +50,11 @@ def main(argv=None):
     read = read_gray if args.reader == "matlab" else read_gray_cv
 
     if args.dirs:
-        da, db, df = args.dirs
-        stems = sorted(os.path.splitext(f)[0] for f in os.listdir(df) if f.lower().endswith(EXTS))
-        if not stems:
-            _parser().error(f"no images ({', '.join(EXTS)}) found in {df}")
-        rows = []
-        for i, s in enumerate(stems, 1):
-            r = evaluate(read(_find(da, s)), read(_find(db, s)), read(_find(df, s)), names)
-            rows.append({"image": s, **r})
-            print(f"\r[{i}/{len(stems)}] {s}", end="", file=sys.stderr)
+        try:
+            rows = evaluate_dirs(*args.dirs, names, reader=read, jobs=args.jobs,
+                                 progress=lambda i, n, s: print(f"\r[{i}/{n}] {s}", end="", file=sys.stderr))
+        except FileNotFoundError as e:
+            _parser().error(str(e))
         print(file=sys.stderr)
         if args.csv:
             with open(args.csv, "w", newline="") as fh:

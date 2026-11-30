@@ -68,3 +68,20 @@ def test_dirs_empty_folder_errors(tmp_path):
 def test_list(capsys):
     assert cli.main(["--list"]) == 0
     assert "preset all" in capsys.readouterr().out
+
+
+def test_dirs_parallel_matches_serial(tmp_path, capsys):
+    a, b, f = _write_set(tmp_path, ["p1", "p2", "p3", "p4"])
+    s1, s2 = tmp_path / "serial.csv", tmp_path / "parallel.csv"
+    assert cli.main(["--dirs", a, b, f, "--metrics", "Q_H", "Q_Y", "Q_ABF", "--csv", str(s1), "--json"]) == 0
+    assert cli.main(["--dirs", a, b, f, "--metrics", "Q_H", "Q_Y", "Q_ABF", "--csv", str(s2), "--json", "--jobs", "2"]) == 0
+    assert s1.read_text() == s2.read_text()            # same rows, same order, same digits
+
+
+def test_evaluate_dirs_api(tmp_path):
+    import fusion_metrics as fm
+    a, b, f = _write_set(tmp_path, ["q2", "q1"])
+    seen = []
+    rows = fm.evaluate_dirs(a, b, f, ["Q_En"], jobs=0, progress=lambda i, n, s: seen.append((i, n)))
+    assert [r["image"] for r in rows] == ["q1", "q2"]
+    assert seen == [(1, 2), (2, 2)]
