@@ -134,6 +134,65 @@ def evaluate_files(path_a, path_b, path_f, names=None, reader=None):
 
 read_gray_paper = read_gray_cv  # backwards-compatible alias
 
-__all__ = list(METRICS) + ["METRICS", "PRESETS", "evaluate", "evaluate_files", "check_range",
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff")
+
+
+def _find_image(folder, stem):
+    import os
+    for ext in IMAGE_EXTS:
+        path = os.path.join(folder, stem + ext)
+        if os.path.exists(path):
+            return path
+    raise FileNotFoundError(f"no image named '{stem}' in {folder}")
+
+
+def _score_triple(task):
+    stem, pa, pb, pf, names, reader = task
+    return {"image": stem, **evaluate(reader(pa), reader(pb), reader(pf), names)}
+
+
+def _worker_init():
+    try:                                   # one OpenCV thread per worker: the pool already uses the cores
+        import cv2
+        cv2.setNumThreads(1)
+    except Exception:
+        pass
+
+
+def evaluate_dirs(dir_a, dir_b, dir_f, names=None, reader=None, jobs=1, progress=None):
+    """Score every fused image in dir_f against the same-named sources in dir_a / dir_b.
+
+    Returns one dict per image ({"image": stem, metric: value, ...}) in file-name order.
+    jobs > 1 scores images in that many worker processes (jobs <= 0: one per CPU core); the
+    numbers are identical to jobs=1, only the wall-clock time changes. progress, if given, is
+    called as progress(done, total, stem) after each image."""
+    import os
+    if isinstance(names, str):
+        names = PRESETS[names]
+    names = names or list(METRICS)
+    reader = reader or read_gray
+    stems = sorted(os.path.splitext(f)[0] for f in os.listdir(dir_f) if f.lower().endswith(IMAGE_EXTS))
+    if not stems:
+        raise FileNotFoundError(f"no images ({', '.join(IMAGE_EXTS)}) found in {dir_f}")
+    tasks = [(s, _find_image(dir_a, s), _find_image(dir_b, s), _find_image(dir_f, s), names, reader) for s in stems]
+    jobs = (os.cpu_count() or 1) if jobs is None or jobs <= 0 else jobs
+    jobs = min(jobs, len(tasks))
+    rows = []
+    if jobs == 1:
+        results = map(_score_triple, tasks)
+        for i, r in enumerate(results, 1):
+            rows.append(r)
+            if progress:
+                progress(i, len(tasks), r["image"])
+        return rows
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(max_workers=jobs, initializer=_worker_init) as ex:
+        for i, r in enumerate(ex.map(_score_triple, tasks), 1):
+            rows.append(r)
+            if progress:
+                progress(i, len(tasks), r["image"])
+    return rows
+
+__all__ = list(METRICS) + ["METRICS", "PRESETS", "evaluate", "evaluate_files", "evaluate_dirs", "check_range",
                            "ScaleMismatchWarning", "ConstantImageWarning", "read_gray", "read_gray_cv", "rgb2gray",
                            "edge_sobel", "__version__"]

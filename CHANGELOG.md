@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows
   Results are bit-identical to 1.3.0.
 
 ### Added
+- `--jobs N` / `-j N` for `fusion-metrics --dirs`: score N images in parallel worker processes (`0` = one per
+  core). Output is identical to a serial run; 16 PET–MRI slices, all 35 metrics: 59 s (1.3.0) → 17 s with `-j 4`.
+- `evaluate_dirs(dir_a, dir_b, dir_f, names, reader, jobs, progress)`: the `--dirs` loop as a Python API.
 - `evaluate()` / `check_range()` raise `ValueError` when an image contains NaN or Inf (e.g. a diverged fusion
   network), instead of silently returning NaN for every metric.
 - `ConstantImageWarning` when an image has a single grey level: correlation-type metrics (Q_CC, Q_P, Q_CB, Q_CV,

@@ -134,10 +134,17 @@ fusion-metrics MRI.png PET.png fused.png --preset feature
 # a whole method: files matched by name across three folders -> per-image CSV + mean ± std
 fusion-metrics --dirs data/MRI data/PET results/MyMethod --preset all --csv mymethod.csv
 
+# same, 4 images at a time (identical numbers; -j 0 = one worker per CPU core)
+fusion-metrics --dirs data/MRI data/PET results/MyMethod --preset all --csv mymethod.csv -j 4
+
 fusion-metrics --list        # metrics and presets
 ```
 
 Add `--json` for machine-readable output, or `--reader cv` to use the OpenCV gray conversion instead of MATLAB's.
+From Python, `fm.evaluate_dirs("data/MRI", "data/PET", "results/MyMethod", "all", jobs=4)` returns the same
+per-image rows.
+
+All 35 metrics on 16 PET–MRI slices (256×256, Apple M-series): 59 s with 1.3.0 → 49 s serial → **17 s with `-j 4`**.
 
 ## ⚠️ Conventions that change the numbers
 
