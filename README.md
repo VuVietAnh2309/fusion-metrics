@@ -13,8 +13,9 @@ Developed by **[Vu Viet Anh](https://vuvietanh2309.github.io/)** (Vũ Việt Anh
 ![Python](https://img.shields.io/badge/python-3.10–3.13-3776AB?logo=python&logoColor=white)
 ![Metrics](https://img.shields.io/badge/metrics-35-8957e5)
 ![Agreement with MATLAB](https://img.shields.io/badge/agreement_with_MATLAB-%E2%89%A41e--12-2ea043)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb)
 
-[Quick start](#-quick-start) · [Metrics](#-metrics) · [API docs](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/API.md) · [CLI](#-command-line) · [Verification](#-verification) · [Citation](#-citation) · [Tiếng Việt](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.vi.md) · [中文](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.zh.md)
+[Quick start](#-quick-start) · [Try it in Colab](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb) · [Leaderboard](https://github.com/VuVietAnh2309/corefusion-benchmark/blob/main/LEADERBOARD.md) · [Metrics](#-metrics) · [API docs](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/API.md) · [CLI](#-command-line) · [Verification](#-verification) · [Citation](#-citation) · [Tiếng Việt](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.vi.md) · [中文](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.zh.md)
 
 </div>
 
@@ -55,6 +56,13 @@ fm.Q_ABF(A, B, F)                       # one metric
 fm.evaluate(A, B, F, "information")     # a preset -> {"Q_MI": ..., "Q_NCIE": ..., ...}
 fm.evaluate(A, B, F)                    # all 35 metrics
 ```
+
+## 📊 Benchmark results
+
+[**Medical image fusion leaderboard**](https://github.com/VuVietAnh2309/corefusion-benchmark/blob/main/LEADERBOARD.md):
+9 published methods (DDFM, DIDFuse, EMMA, IFCNN, LRFNet, MUFusion, MambaDFuse, NestFuse, SwinFusion) on CT–MRI,
+PET–MRI and SPECT–MRI, all 35 metrics computed with this library on the same test pairs — mean ± std, best / second
+best, average rank and per-image CSVs. Use it as the comparison table in your paper, or rerun it with one command.
 
 ## 📐 Metrics
 
@@ -240,15 +248,18 @@ fusion-metrics/
 ├── matlab/              # reference .m implementations
 ├── matlab_added/        # MATLAB references for AG_VIFB and VIF_Sheikh
 ├── verify/              # self-test, reference cases/values, Octave scripts and shims
-├── examples/            # minimal API example
+├── examples/            # Colab quick start (quickstart.ipynb) and a minimal API script
 └── assets/              # README figures
 ```
 
 ## 🧭 Roadmap
 
-The `matlab/` folder holds 15 more reference metrics without a Python port yet: `Q_C`, `Q_CB`, `Q_CV`, `Q_CE`, `Q_CI`,
-`Q_EI`, `Q_H`, `Q_NMI`, `Q_P`, `Q_S`, `Q_TE`, `Q_UIQI`, `Q_Y`, `Q_NABF`, `MS_SSIM`. Contributions are welcome —
-a port is accepted once it passes the self-test against its `.m` file.
+Every reference `.m` file in `matlab/` is ported (35 metrics, roadmap issues #1–#15 closed). Next:
+
+- more benchmark tables on public datasets next to the [medical leaderboard](https://github.com/VuVietAnh2309/corefusion-benchmark/blob/main/LEADERBOARD.md)
+  (infrared–visible: TNO, RoadScene, MSRS);
+- new metrics are welcome as long as a reference implementation exists — a port is accepted once it passes the
+  self-test against its `.m` file (see [CONTRIBUTING.md](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/CONTRIBUTING.md)).
 
 ## 📝 Citation
 

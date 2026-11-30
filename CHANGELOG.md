@@ -5,7 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `examples/quickstart.ipynb` (Open in Colab): score a real PET–MRI pair, compare two methods on all 35
+  metrics and score a folder in parallel, in about a minute on Colab's free CPU.
+- README: "Benchmark results" section linking the medical image fusion leaderboard (9 methods × 3 tasks).
+
 ### Changed
+- README roadmap updated (all reference metrics are ported).
 - PyPI page links to the API docs, CHANGELOG, release notes and the Zenodo DOI.
 
 ## [1.4.0] — 2026-11-30
