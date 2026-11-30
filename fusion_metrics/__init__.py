@@ -64,18 +64,36 @@ class ScaleMismatchWarning(UserWarning):
     """The images do not look like they are in the [0, 255] range the metrics expect."""
 
 
+class ConstantImageWarning(UserWarning):
+    """An image has a single grey level, so correlation-type metrics are undefined (NaN)."""
+
+
 def check_range(*images):
     """Warn (ScaleMismatchWarning) when images look normalised to [0, 1].
 
     The reference metrics expect grey levels in [0, 255]. An image whose maximum is <= 1 is
     almost certainly a normalised float image; mixing it with [0, 255] images makes gradient
     and SSIM-type metrics collapse silently (Q_ABF 0.40 -> 0.0004). Returns True if all
-    images look fine."""
+    images look fine. Also warns (ConstantImageWarning) for a constant image. Raises ValueError if an image contains NaN or Inf, which would
+    otherwise make every metric NaN without any message."""
+    labels = "ABF" if len(images) == 3 else [f"#{i}" for i in range(len(images))]
+    nonfinite = [labels[i] for i, x in enumerate(images) if not _np.all(_np.isfinite(_np.asarray(x, dtype=float)))]
+    if nonfinite:
+        # a NaN / Inf pixel (typically a diverged fusion network) turns every metric into NaN
+        raise ValueError(f"image(s) {', '.join(nonfinite)} contain NaN or Inf values; "
+                         "fix the fused output (e.g. np.nan_to_num) before evaluating.")
+    flat = [labels[i] for i, x in enumerate(images) if _np.ptp(_np.asarray(x, dtype=float)) == 0]
+    if flat:
+        # correlation- and variance-normalised metrics (Q_CC, Q_P, Q_CB, Q_CV, Q_FSIM, VIF...) divide
+        # by the image's spread: for a constant image they are undefined and return NaN, as in MATLAB
+        _warnings.warn(f"image(s) {', '.join(flat)} are constant (a single grey level): "
+                       "correlation-type metrics are undefined for such an image and will be NaN. "
+                       "A constant fused image usually means the fusion network collapsed.",
+                       ConstantImageWarning, stacklevel=3)
     peaks = [float(_np.max(x)) for x in images]
-    low = [i for i, m in enumerate(peaks) if m <= 1.0]
+    low = [i for i, m in enumerate(peaks) if m <= 1.0 and labels[i] not in flat]   # constant: warned above
     if not low:
         return True
-    labels = "ABF" if len(images) == 3 else [f"#{i}" for i in range(len(images))]
     which = ", ".join(labels[i] for i in low)
     if len(low) < len(images):
         msg = (f"image(s) {which} have max <= 1 while the others reach "
@@ -117,5 +135,5 @@ def evaluate_files(path_a, path_b, path_f, names=None, reader=None):
 read_gray_paper = read_gray_cv  # backwards-compatible alias
 
 __all__ = list(METRICS) + ["METRICS", "PRESETS", "evaluate", "evaluate_files", "check_range",
-                           "ScaleMismatchWarning", "read_gray", "read_gray_cv", "rgb2gray",
+                           "ScaleMismatchWarning", "ConstantImageWarning", "read_gray", "read_gray_cv", "rgb2gray",
                            "edge_sobel", "__version__"]
