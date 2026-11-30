@@ -149,6 +149,12 @@ Add `--json` for machine-readable output, or `--reader cv` to use the OpenCV gra
   [Why your image-fusion metrics don't match the paper](https://vuvietanh2309.github.io/blog/fusion-metrics-mismatch/).
   `evaluate()` now emits a `ScaleMismatchWarning` when an image looks normalised to [0, 1] (max ≤ 1); pass
   `check=False` to silence it, or call `fm.check_range(A, B, F)` yourself.
+- **No NaN on black backgrounds.** The original `metricYang.m` / `metricCvejic.m` (`Q_Y`, `Q_C`) divide 0 / 0
+  wherever both sources are locally flat, which on real medical slices (black background) makes the whole score NaN:
+  280 of 304 PET/SPECT/CT–MRI test triples in our check. The port guards those windows (evaluated exactly) and returns
+  finite values on all 304; `tests/test_nan.py` keeps every metric finite on black-background images. NaN can still
+  appear, as in MATLAB, when an image is **entirely constant** (correlation-type metrics are undefined) —
+  `evaluate()` then emits a `ConstantImageWarning`, and it raises `ValueError` if an input already contains NaN / Inf.
 - **Data type matters for `Q_MI`.** On `uint8` input MATLAB saturates `255 + 1` to 255, merging the top gray level into
   the previous histogram bin. The port reproduces this from the array's dtype — read images as `uint8`.
 - **`Q_S`, `Q_Sw`, `Q_Se` are one `.m` file.** `Q_S.m` is `metricPeilla(A, B, F, sw)`; the port exposes

@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `evaluate()` / `check_range()` raise `ValueError` when an image contains NaN or Inf (e.g. a diverged fusion
+  network), instead of silently returning NaN for every metric.
+- `ConstantImageWarning` when an image has a single grey level: correlation-type metrics (Q_CC, Q_P, Q_CB, Q_CV,
+  Q_FSIM, VIF…) are undefined for it and return NaN, as in MATLAB. Such an image no longer also triggers the
+  `ScaleMismatchWarning`.
+- `tests/test_nan.py`: Q_Y / Q_C — NaN in 280 of 304 real PET/SPECT/CT–MRI test triples with the original
+  metricYang.m / metricCvejic.m — and every other metric must stay finite on black-background images.
+
 ## [1.3.0] — 2026-11-29
 
 ### Added
