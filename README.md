@@ -15,7 +15,7 @@ Developed by **[Vu Viet Anh](https://vuvietanh2309.github.io/)** (Vũ Việt Anh
 ![Agreement with MATLAB](https://img.shields.io/badge/agreement_with_MATLAB-%E2%89%A41e--12-2ea043)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb)
 
-[Quick start](#-quick-start) · [Try it in Colab](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb) · [Leaderboard](https://github.com/VuVietAnh2309/corefusion-benchmark/blob/main/LEADERBOARD.md) · [Metrics](#-metrics) · [API docs](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/API.md) · [CLI](#-command-line) · [Verification](#-verification) · [Citation](#-citation) · [Tiếng Việt](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.vi.md) · [中文](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.zh.md)
+[Quick start](#-quick-start) · [Try it in Colab](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb) · [Metrics](#-metrics) · [API docs](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/API.md) · [CLI](#-command-line) · [Verification](#-verification) · [Citation](#-citation) · [Tiếng Việt](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.vi.md) · [中文](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.zh.md)
 
 </div>
 
@@ -56,13 +56,6 @@ fm.Q_ABF(A, B, F)                       # one metric
 fm.evaluate(A, B, F, "information")     # a preset -> {"Q_MI": ..., "Q_NCIE": ..., ...}
 fm.evaluate(A, B, F)                    # all 35 metrics
 ```
-
-## 📊 Benchmark results
-
-[**Medical image fusion leaderboard**](https://github.com/VuVietAnh2309/corefusion-benchmark/blob/main/LEADERBOARD.md):
-9 published methods (DDFM, DIDFuse, EMMA, IFCNN, LRFNet, MUFusion, MambaDFuse, NestFuse, SwinFusion) on CT–MRI,
-PET–MRI and SPECT–MRI, all 35 metrics computed with this library on the same test pairs — mean ± std, best / second
-best, average rank and per-image CSVs. Use it as the comparison table in your paper, or rerun it with one command.
 
 ## 📐 Metrics
 
@@ -256,8 +249,6 @@ fusion-metrics/
 
 Every reference `.m` file in `matlab/` is ported (35 metrics, roadmap issues #1–#15 closed). Next:
 
-- more benchmark tables on public datasets next to the [medical leaderboard](https://github.com/VuVietAnh2309/corefusion-benchmark/blob/main/LEADERBOARD.md)
-  (infrared–visible: TNO, RoadScene, MSRS);
 - new metrics are welcome as long as a reference implementation exists — a port is accepted once it passes the
   self-test against its `.m` file (see [CONTRIBUTING.md](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/CONTRIBUTING.md)).
 

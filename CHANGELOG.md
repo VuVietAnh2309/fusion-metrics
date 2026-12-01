@@ -6,9 +6,9 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- `examples/quickstart.ipynb` (Open in Colab): score a real PET–MRI pair, compare two methods on all 35
-  metrics and score a folder in parallel, in about a minute on Colab's free CPU.
-- README: "Benchmark results" section linking the medical image fusion leaderboard (9 methods × 3 tasks).
+- `examples/quickstart.ipynb` (Open in Colab): builds a toy test set from scikit-image's sample head scan, fuses
+  it with two simple rules, then scores one image, compares the rules on all 35 metrics and scores a folder in
+  parallel — under a minute on Colab's free CPU, no downloads besides the sample data.
 
 ### Changed
 - README roadmap updated (all reference metrics are ported).
