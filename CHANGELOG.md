@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-01
+
 ### Added
 - `examples/quickstart.ipynb` (Open in Colab): builds a toy test set from scikit-image's sample head scan, fuses
   it with two simple rules, then scores one image, compares the rules on all 35 metrics and scores a folder in
@@ -13,6 +15,8 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - README roadmap updated (all reference metrics are ported).
 - PyPI page links to the API docs, CHANGELOG, release notes and the Zenodo DOI.
+
+No changes to the metric code: every value is identical to 1.4.0.
 
 ## [1.4.0] — 2026-11-30
 
@@ -101,7 +105,8 @@ All notable changes to this project are documented here. The format follows
 - `fusion-metrics` command-line tool (single image or whole folders → CSV/JSON).
 - Self-test against Octave reference values; CI on Python 3.10–3.13; PyPI release via Trusted Publishing.
 
-[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.1.0...v1.2.0
