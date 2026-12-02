@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.2] — 2026-12-02
+
 ### Fixed
 - The histogram metrics (Q_MI, Q_NMI, Q_NCIE, Q_CE, Q_TE, Q_TE_Nava, Q_En) now run on 32-bit platforms
   — WebAssembly (Pyodide, so fusion-metrics works in the browser), 32-bit Windows. They passed int64 arrays to
@@ -112,7 +114,8 @@ No changes to the metric code: every value is identical to 1.4.0.
 - `fusion-metrics` command-line tool (single image or whole folders → CSV/JSON).
 - Self-test against Octave reference values; CI on Python 3.10–3.13; PyPI release via Trusted Publishing.
 
-[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.2.0...v1.3.0
