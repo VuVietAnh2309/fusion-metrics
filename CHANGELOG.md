@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The histogram metrics (Q_MI, Q_NMI, Q_NCIE, Q_CE, Q_TE, Q_TE_Nava, Q_En) now run on 32-bit platforms
+  — WebAssembly (Pyodide, so fusion-metrics works in the browser), 32-bit Windows. They passed int64 arrays to
+  `np.bincount`, which numpy refuses to cast to the 32-bit index type there. All histograms now go through one
+  helper that hands `np.bincount` `np.intp` values. No value changes on 64-bit: all 35 metrics are bit-identical
+  to 1.4.1 on uint8 and float inputs.
+
 ## [1.4.1] — 2026-12-01
 
 ### Added
