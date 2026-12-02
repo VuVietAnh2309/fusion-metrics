@@ -146,3 +146,18 @@ def im2double(x):
 
 def as_double(x):
     return np.asarray(x).astype(np.float64)
+
+
+def imhist(x, n=256):
+    """Counts of the integer levels 0..n-1 (MATLAB imhist / hist on integer data), as float64.
+
+    The values go to np.bincount as np.intp, the platform's index type: on a 32-bit build
+    (WebAssembly / Pyodide, 32-bit Windows) numpy refuses to cast int64 there ("Cannot cast array
+    data from dtype('int64') to dtype('int32') according to the rule 'safe'")."""
+    return np.bincount(np.asarray(x).ravel().astype(np.intp), minlength=n).astype(np.float64)
+
+
+def joint_hist(x, y):
+    """256 x 256 joint histogram h[x, y] of two integer images with levels 0..255, flattened."""
+    x, y = np.asarray(x).ravel().astype(np.intp), np.asarray(y).ravel().astype(np.intp)
+    return imhist(x * 256 + y, 256 * 256)

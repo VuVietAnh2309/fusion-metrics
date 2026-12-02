@@ -8,7 +8,7 @@ Inputs follow the MATLAB files: grayscale images, uint8 or double with values in
 """
 import numpy as np
 
-from ._matlab import EPS, as_double, imfilter_conv_replicate, mround
+from ._matlab import EPS, as_double, imfilter_conv_replicate, imhist, joint_hist, mround
 
 
 def _unit_range(F, name):
@@ -39,7 +39,7 @@ def Q_En(F):
     """Shannon entropy in bits (Q_En.m: MATLAB entropy(), i.e. im2uint8 + 256-bin imhist)."""
     I = _unit_range(F, "Q_En")
     u = np.clip(np.floor(I * 255 + 0.5), 0, 255).astype(np.int64)   # im2uint8
-    p = np.bincount(u.ravel(), minlength=256).astype(np.float64)
+    p = imhist(u)
     p = p[p != 0] / u.size
     return float(-np.sum(p * np.log2(p)))
 
@@ -166,13 +166,10 @@ def Q_MI(A, B, F, grey_level=256, uint8_input=None):
     for k, X in (("A", A), ("B", B), ("F", F)):
         u8 = (np.asarray(X).dtype == np.uint8) if uint8_input is None else uint8_input
         idx[k] = _levels(X, u8)
-    HA = _H(np.bincount(idx["A"].ravel(), minlength=grey_level).astype(float))
-    HB = _H(np.bincount(idx["B"].ravel(), minlength=grey_level).astype(float))
-    HF = _H(np.bincount(idx["F"].ravel(), minlength=grey_level).astype(float))
+    HA, HB, HF = (_H(imhist(idx[k], grey_level)) for k in "ABF")
 
     def Hab(X, Y):
-        j = np.bincount((X.ravel() * 256 + Y.ravel()), minlength=256 * 256).astype(float)
-        return _H(j)
+        return _H(joint_hist(X, Y))
     return float((HA + HF - Hab(idx["F"], idx["A"])) + (HB + HF - Hab(idx["F"], idx["B"])))
 
 

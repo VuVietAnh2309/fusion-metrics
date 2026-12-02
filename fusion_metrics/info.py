@@ -4,8 +4,8 @@
 Argument order (A, B, F)."""
 import numpy as np
 
-from ._matlab import (as_double, conv2_same, filter2_valid, fspecial_gaussian, imfilter_corr_symmetric, mround,
-                      to_uint8)
+from ._matlab import (as_double, conv2_same, filter2_valid, fspecial_gaussian, imfilter_corr_symmetric, imhist,
+                      joint_hist, mround, to_uint8)
 
 
 # ---------------------------------------------------------------- Q_ABF.m (Petrovic Q^{AB/F})
@@ -187,8 +187,7 @@ def _normalize1(x):
 
 def _ncc(a, b):
     b_ = 256
-    h = np.bincount((a.astype(np.int64).ravel() * 256 + b.astype(np.int64).ravel()),
-                    minlength=256 * 256).reshape(256, 256).astype(np.float64)
+    h = joint_hist(a, b).reshape(256, 256)
     h = h / h.sum()
     m1 = h.sum(axis=0)
     m2 = h.sum(axis=1)
@@ -214,8 +213,7 @@ def _mutual_info(im1, im2):
     """mutual_info.m (Z. Liu): joint histogram h(im1+1, im2+1) -> (MI, H_xy, H_x, H_y).
     As in the .m file, H_x is computed from the column sums (the marginal of im2) and H_y from
     the row sums (the marginal of im1); Q_NMI only uses their sum, so the naming does not matter."""
-    h = np.bincount((im1.astype(np.int64).ravel() * 256 + im2.astype(np.int64).ravel()),
-                    minlength=256 * 256).reshape(256, 256).astype(np.float64)
+    h = joint_hist(im1, im2).reshape(256, 256)
     h = h / h.sum()
     m1 = h.sum(axis=0)
     m2 = h.sum(axis=1)
@@ -255,22 +253,21 @@ def _kl(hP, hF):
 def Q_CE(A, B, F):
     """Cross entropy 0.5*[D_KL(h_A||h_F) + D_KL(h_B||h_F)] of the 256-bin histograms
     (Q_CE.m; lower is better)."""
-    hA, hB, hF = (np.bincount(_prepare_image(X).ravel(), minlength=256).astype(np.float64)
-                  for X in (A, B, F))
+    hA, hB, hF = (imhist(_prepare_image(X)) for X in (A, B, F))
     hA, hB, hF = hA / hA.sum(), hB / hB.sum(), hF / hF.sum()
     return 0.5 * (_kl(hA, hF) + _kl(hB, hF))
 
 
 # ---------------------------------------------------------------- Q_TE_Nava.m (Tsallis)
 def _tsallis_entropy(X, q):
-    c = np.bincount(X.ravel(), minlength=256).astype(np.float64)
+    c = imhist(X)
     p = c / c.sum()
     p = p[p > 0]
     return (1 / (1 - q)) * (np.sum(p ** q) - 1)
 
 
 def _tsallis_mi(X, Y, q):
-    j = np.bincount(X.ravel() * 256 + Y.ravel(), minlength=256 * 256).reshape(256, 256).astype(np.float64)
+    j = joint_hist(X, Y).reshape(256, 256)
     pxy = j / j.sum()
     px = pxy.sum(axis=1)
     py = pxy.sum(axis=0)
