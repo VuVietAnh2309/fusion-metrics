@@ -136,6 +136,13 @@ def main():
            "### `METRICS`, `PRESETS`", "",
            "`METRICS` maps each name to `(function, needs_sources)`; `PRESETS` maps a group name to a list of metric "
            "names.", "",
+           "### `DIRECTION`, `rank(scores, name) -> list`", "",
+           "`DIRECTION` maps each metric to `\"higher\"`, `\"lower\"`, `\"zero\"` (closest to 0 is best, Q_SF) or "
+           "`None` (descriptive only, Q_MLI). Lower is better for "
+           + ", ".join(f"`{n}`" for n, d in fm.DIRECTION.items() if d == "lower")
+           + ". `rank({method: value}, name)` orders methods best-first by that metric, NaN last.", "",
+           "```python", '>>> fm.rank({"avg": 0.41, "gff": 0.66, "pca": 0.52}, "Q_ABF")', "['gff', 'pca', 'avg']",
+           '>>> fm.rank({"avg": 0.9, "gff": 0.4}, "Q_CV")', "['gff', 'avg']", "```", "",
            "## Metrics", ""]
     for name, (fn, src) in fm.METRICS.items():
         what, rng_, ref = INFO[name]
@@ -144,7 +151,7 @@ def main():
         groups = [k for k, v in fm.PRESETS.items() if k != "all" and name in v]
         out += [f"### `{name}{sig} -> float`", "",
                 what, "",
-                f"- **Range / direction:** {rng_}",
+                f"- **Range / direction:** {rng_} (`DIRECTION`: `{fm.DIRECTION[name]}`)",
                 f"- **Reference:** {ref}",
                 f"- **Presets:** {', '.join(f'`{g}`' for g in groups) or '—'}",
                 f"- **Source:** `fusion_metrics/{inspect.getmodule(fn).__name__.split('.')[-1]}.py`", "",

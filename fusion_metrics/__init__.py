@@ -59,6 +59,31 @@ PRESETS = {
 }
 PRESETS["all"] = list(METRICS)
 
+# Which value is better when ranking fusion methods by one metric:
+#   "higher" / "lower", "zero" (closest to 0 is best; the sign shows over- or under-sharpening),
+#   None (descriptive only: Q_MLI is a mean intensity, there is no better or worse).
+# Most metrics are "higher"; mixing up the four "lower" ones is a common error in result tables.
+DIRECTION = {n: "higher" for n in METRICS}
+DIRECTION.update({"Q_CE": "lower", "Q_NABF": "lower", "Q_H": "lower", "Q_CV": "lower",
+                  "Q_SF": "zero", "Q_MLI": None})
+
+
+def rank(scores, name):
+    """Order methods best-first by one metric.
+
+    scores: {method: value} for the metric `name`. NaN values go last. Raises ValueError for a
+    metric with no direction (Q_MLI). Ties keep the input order.
+
+    >>> rank({"avg": 0.41, "gff": 0.66, "pca": 0.52}, "Q_ABF")
+    ['gff', 'pca', 'avg']
+    """
+    d = DIRECTION[name]
+    if d is None:
+        raise ValueError(f"{name} is descriptive only and has no better/worse direction")
+    key = {"higher": lambda v: -v, "lower": lambda v: v, "zero": abs}[d]
+    nan = [m for m, v in scores.items() if _np.isnan(v)]
+    return sorted((m for m in scores if m not in nan), key=lambda m: key(scores[m])) + nan
+
 
 class ScaleMismatchWarning(UserWarning):
     """The images do not look like they are in the [0, 255] range the metrics expect."""
@@ -193,6 +218,6 @@ def evaluate_dirs(dir_a, dir_b, dir_f, names=None, reader=None, jobs=1, progress
                 progress(i, len(tasks), r["image"])
     return rows
 
-__all__ = list(METRICS) + ["METRICS", "PRESETS", "evaluate", "evaluate_files", "evaluate_dirs", "check_range",
+__all__ = list(METRICS) + ["METRICS", "PRESETS", "DIRECTION", "rank", "evaluate", "evaluate_files", "evaluate_dirs", "check_range",
                            "ScaleMismatchWarning", "ConstantImageWarning", "read_gray", "read_gray_cv", "rgb2gray",
                            "edge_sobel", "__version__"]

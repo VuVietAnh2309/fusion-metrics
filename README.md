@@ -64,6 +64,11 @@ Full API reference with a worked example for every function: [docs/API.md](https
 `Q_X(A, B, F)` takes the two sources and the fused image; no-reference metrics take only `F`.
 Inputs are grayscale `uint8` or `double` in [0, 255].
 
+Higher is better for most metrics, but **lower is better for `Q_CE`, `Q_NABF`, `Q_H` and `Q_CV`**, and `Q_SF` is best
+near 0. `fm.DIRECTION` records this for every metric, and `fm.rank({method: value}, name)` orders methods best-first.
+Numbers that differ from another toolkit (for example the `Evaluator.py` used by many fusion repositories) are
+explained in [docs/COMPARING.md](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/COMPARING.md).
+
 | Function | Metric | Original reference |
 |---|---|---|
 | `Q_MLI(F)` | Mean local intensity, [0, 1] | — |

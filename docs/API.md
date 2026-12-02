@@ -52,13 +52,24 @@ Image readers and MATLAB's exact `rgb2gray` (coefficients 0.298936, 0.587043, 0.
 
 `METRICS` maps each name to `(function, needs_sources)`; `PRESETS` maps a group name to a list of metric names.
 
+### `DIRECTION`, `rank(scores, name) -> list`
+
+`DIRECTION` maps each metric to `"higher"`, `"lower"`, `"zero"` (closest to 0 is best, Q_SF) or `None` (descriptive only, Q_MLI). Lower is better for `Q_CE`, `Q_NABF`, `Q_H`, `Q_CV`. `rank({method: value}, name)` orders methods best-first by that metric, NaN last.
+
+```python
+>>> fm.rank({"avg": 0.41, "gff": 0.66, "pca": 0.52}, "Q_ABF")
+['gff', 'pca', 'avg']
+>>> fm.rank({"avg": 0.9, "gff": 0.4}, "Q_CV")
+['gff', 'avg']
+```
+
 ## Metrics
 
 ### `Q_MLI(F) -> float`
 
 Mean local intensity of the fused image.
 
-- **Range / direction:** [0, 1]
+- **Range / direction:** [0, 1] (`DIRECTION`: `None`)
 - **Reference:** —
 - **Presets:** `image`
 - **Source:** `fusion_metrics/basic.py`
@@ -72,7 +83,7 @@ Mean local intensity of the fused image.
 
 Average gradient with forward differences on the [0, 1] scale.
 
-- **Range / direction:** ≥ 0, higher = sharper
+- **Range / direction:** ≥ 0, higher = sharper (`DIRECTION`: `higher`)
 - **Reference:** —
 - **Presets:** —
 - **Source:** `fusion_metrics/basic.py`
@@ -86,7 +97,7 @@ Average gradient with forward differences on the [0, 1] scale.
 
 Shannon entropy of the fused image (information content).
 
-- **Range / direction:** bits, higher = more information
+- **Range / direction:** bits, higher = more information (`DIRECTION`: `higher`)
 - **Reference:** Roberts et al., J. Appl. Remote Sens. 2008
 - **Presets:** `image`, `ivif`
 - **Source:** `fusion_metrics/basic.py`
@@ -100,7 +111,7 @@ Shannon entropy of the fused image (information content).
 
 Spatial frequency over rows, columns and both diagonals (activity / sharpness).
 
-- **Range / direction:** ≥ 0, higher = sharper
+- **Range / direction:** ≥ 0, higher = sharper (`DIRECTION`: `higher`)
 - **Reference:** Eskicioglu & Fisher, IEEE Trans. Commun. 1995
 - **Presets:** `image`, `ivif`
 - **Source:** `fusion_metrics/basic.py`
@@ -114,7 +125,7 @@ Spatial frequency over rows, columns and both diagonals (activity / sharpness).
 
 Relative spatial-frequency error of F against the sources.
 
-- **Range / direction:** ≈ 0 is best; sign shows over/under-sharpening
+- **Range / direction:** ≈ 0 is best; sign shows over/under-sharpening (`DIRECTION`: `zero`)
 - **Reference:** Zheng et al., Inf. Fusion 2007
 - **Presets:** `feature`, `liu2012`
 - **Source:** `fusion_metrics/basic.py`
@@ -128,7 +139,7 @@ Relative spatial-frequency error of F against the sources.
 
 Mean of PSNR(F, A) and PSNR(F, B).
 
-- **Range / direction:** dB, higher = better
+- **Range / direction:** dB, higher = better (`DIRECTION`: `higher`)
 - **Reference:** —
 - **Presets:** `similarity`
 - **Source:** `fusion_metrics/basic.py`
@@ -142,7 +153,7 @@ Mean of PSNR(F, A) and PSNR(F, B).
 
 Mean correlation coefficient between F and each source.
 
-- **Range / direction:** [-1, 1], higher = better
+- **Range / direction:** [-1, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** —
 - **Presets:** `similarity`
 - **Source:** `fusion_metrics/basic.py`
@@ -156,7 +167,7 @@ Mean correlation coefficient between F and each source.
 
 Sum of the correlations of differences.
 
-- **Range / direction:** ≤ 2, higher = better
+- **Range / direction:** ≤ 2, higher = better (`DIRECTION`: `higher`)
 - **Reference:** Aslantas & Bendes, AEU Int. J. Electron. Commun. 2015
 - **Presets:** `similarity`, `ivif`
 - **Source:** `fusion_metrics/basic.py`
@@ -170,7 +181,7 @@ Sum of the correlations of differences.
 
 Mutual information MI(A,F) + MI(B,F).
 
-- **Range / direction:** bits, higher = better
+- **Range / direction:** bits, higher = better (`DIRECTION`: `higher`)
 - **Reference:** Qu et al., Electron. Lett. 2002
 - **Presets:** `information`, `ivif`
 - **Source:** `fusion_metrics/basic.py`
@@ -184,7 +195,7 @@ Mutual information MI(A,F) + MI(B,F).
 
 Edge-strength-and-orientation preservation Q^AB/F.
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Xydeas & Petrović, Electron. Lett. 2000
 - **Presets:** `feature`, `liu2012`, `ivif`
 - **Source:** `fusion_metrics/info.py`
@@ -198,7 +209,7 @@ Edge-strength-and-orientation preservation Q^AB/F.
 
 Visual information fidelity for fusion (VIFF).
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Han et al., Inf. Fusion 2013
 - **Presets:** `similarity`
 - **Source:** `fusion_metrics/info.py`
@@ -212,7 +223,7 @@ Visual information fidelity for fusion (VIFF).
 
 Multiscale edge preservation (Haar wavelet, 2 levels).
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Wang & Liu, ICSP 2008
 - **Presets:** `feature`, `liu2012`
 - **Source:** `fusion_metrics/info.py`
@@ -226,7 +237,7 @@ Multiscale edge preservation (Haar wavelet, 2 levels).
 
 Nonlinear correlation information entropy between A, B and F.
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Wang, Shen & Jin, 2008
 - **Presets:** `information`, `liu2012`
 - **Source:** `fusion_metrics/info.py`
@@ -240,7 +251,7 @@ Nonlinear correlation information entropy between A, B and F.
 
 Normalised Tsallis-entropy mutual information, q = 0.43137.
 
-- **Range / direction:** higher = better
+- **Range / direction:** higher = better (`DIRECTION`: `higher`)
 - **Reference:** Nava et al., Proc. SPIE 2007
 - **Presets:** `information`
 - **Source:** `fusion_metrics/info.py`
@@ -254,7 +265,7 @@ Normalised Tsallis-entropy mutual information, q = 0.43137.
 
 Feature similarity (FSIM(A,F) + FSIM(B,F)) / 2.
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Zhang et al., IEEE Trans. Image Process. 2011
 - **Presets:** `feature`
 - **Source:** `fusion_metrics/fsim.py`
@@ -268,7 +279,7 @@ Feature similarity (FSIM(A,F) + FSIM(B,F)) / 2.
 
 Feature mutual information on Sobel edge maps, window 3.
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Haghighat et al., Comput. Electr. Eng. 2011
 - **Presets:** `information`
 - **Source:** `fusion_metrics/fmi.py`
@@ -282,7 +293,7 @@ Feature mutual information on Sobel edge maps, window 3.
 
 Contrast index: population standard deviation (SD) of F on the [0, 1] scale.
 
-- **Range / direction:** ≥ 0, higher = more contrast
+- **Range / direction:** ≥ 0, higher = more contrast (`DIRECTION`: `higher`)
 - **Reference:** Rao, Int. J. Remote Sens. 1997
 - **Presets:** `image`, `ivif`
 - **Source:** `fusion_metrics/basic.py`
@@ -296,7 +307,7 @@ Contrast index: population standard deviation (SD) of F on the [0, 1] scale.
 
 Edge intensity sqrt(sum(Sx² + Sy²)) / (M·N) with Sobel kernels, on the input scale.
 
-- **Range / direction:** ≥ 0, higher = stronger edges
+- **Range / direction:** ≥ 0, higher = stronger edges (`DIRECTION`: `higher`)
 - **Reference:** Rajalingam & Priya, IJESI 2018
 - **Presets:** `image`
 - **Source:** `fusion_metrics/basic.py`
@@ -310,7 +321,7 @@ Edge intensity sqrt(sum(Sx² + Sy²)) / (M·N) with Sobel kernels, on the input 
 
 Cross entropy 0.5·[KL(h_A‖h_F) + KL(h_B‖h_F)] of the 256-bin histograms.
 
-- **Range / direction:** ≥ 0, lower = better
+- **Range / direction:** ≥ 0, lower = better (`DIRECTION`: `lower`)
 - **Reference:** Bulanon et al., Biosyst. Eng. 2009
 - **Presets:** `information`
 - **Source:** `fusion_metrics/info.py`
@@ -324,7 +335,7 @@ Cross entropy 0.5·[KL(h_A‖h_F) + KL(h_B‖h_F)] of the 256-bin histograms.
 
 Normalized mutual information 2·[MI(A,F)/(H(A)+H(F)) + MI(B,F)/(H(B)+H(F))].
 
-- **Range / direction:** [0, 2], higher = better
+- **Range / direction:** [0, 2], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Hossny et al., Electron. Lett. 2008
 - **Presets:** `information`, `liu2012`
 - **Source:** `fusion_metrics/info.py`
@@ -338,7 +349,7 @@ Normalized mutual information 2·[MI(A,F)/(H(A)+H(F)) + MI(B,F)/(H(B)+H(F))].
 
 SSIM (SSIM(A,F) + SSIM(B,F)) / 2, single-scale, 11×11 Gaussian window.
 
-- **Range / direction:** [-1, 1], higher = better
+- **Range / direction:** [-1, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Wang et al., IEEE Trans. Image Process. 2004
 - **Presets:** `structural`, `ivif`
 - **Source:** `fusion_metrics/structural.py`
@@ -352,7 +363,7 @@ SSIM (SSIM(A,F) + SSIM(B,F)) / 2, single-scale, 11×11 Gaussian window.
 
 Universal image quality index (UIQI(A,F) + UIQI(B,F)) / 2, 8×8 window. uint8 input follows MATLAB's uint8 arithmetic inside UIQI.m; pass float64 for the textbook index.
 
-- **Range / direction:** [-1, 1], higher = better
+- **Range / direction:** [-1, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Wang & Bovik, IEEE Signal Process. Lett. 2002
 - **Presets:** `structural`
 - **Source:** `fusion_metrics/structural.py`
@@ -366,7 +377,7 @@ Universal image quality index (UIQI(A,F) + UIQI(B,F)) / 2, 8×8 window. uint8 in
 
 Tsallis-entropy mutual information I_q(A,F) + I_q(B,F), q = 1.85.
 
-- **Range / direction:** higher = better
+- **Range / direction:** higher = better (`DIRECTION`: `higher`)
 - **Reference:** Cvejic, Canagarajah & Bull, Electron. Lett. 2006
 - **Presets:** `information`, `liu2012`
 - **Source:** `fusion_metrics/info.py`
@@ -380,7 +391,7 @@ Tsallis-entropy mutual information I_q(A,F) + I_q(B,F), q = 1.85.
 
 Fusion artifacts N^AB/F: weighted share of edges that F strengthens without preserving them (modified definition).
 
-- **Range / direction:** [0, 1], lower = better
+- **Range / direction:** [0, 1], lower = better (`DIRECTION`: `lower`)
 - **Reference:** Shreyamsha Kumar, Signal Image Video Process. 2013
 - **Presets:** `feature`
 - **Source:** `fusion_metrics/info.py`
@@ -394,7 +405,7 @@ Fusion artifacts N^AB/F: weighted share of edges that F strengthens without pres
 
 Phase-congruency metric: product of the masked correlations of phase congruency and of the maximum and minimum moments.
 
-- **Range / direction:** ≤ 1, higher = better
+- **Range / direction:** ≤ 1, higher = better (`DIRECTION`: `higher`)
 - **Reference:** Zhao, Laganière & Liu, IJICIC 2007
 - **Presets:** `feature`, `liu2012`
 - **Source:** `fusion_metrics/phase.py`
@@ -408,7 +419,7 @@ Phase-congruency metric: product of the masked correlations of phase congruency 
 
 Piella's fusion quality index Q_S (local SSIM weighted by the source variances).
 
-- **Range / direction:** [-1, 1], higher = better
+- **Range / direction:** [-1, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Piella & Heijmans, ICIP 2003
 - **Presets:** `structural`, `liu2012`
 - **Source:** `fusion_metrics/structural.py`
@@ -422,7 +433,7 @@ Piella's fusion quality index Q_S (local SSIM weighted by the source variances).
 
 Piella's weighted fusion quality index Q_W (saliency-weighted Q_S).
 
-- **Range / direction:** [-1, 1], higher = better
+- **Range / direction:** [-1, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Piella & Heijmans, ICIP 2003
 - **Presets:** `structural`
 - **Source:** `fusion_metrics/structural.py`
@@ -436,7 +447,7 @@ Piella's weighted fusion quality index Q_W (saliency-weighted Q_S).
 
 Piella's edge-dependent fusion quality index Q_E = Q_W(edge maps)^2 (alpha = 1).
 
-- **Range / direction:** [-1, 1], higher = better
+- **Range / direction:** [-1, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Piella & Heijmans, ICIP 2003
 - **Presets:** `structural`
 - **Source:** `fusion_metrics/structural.py`
@@ -450,7 +461,7 @@ Piella's edge-dependent fusion quality index Q_E = Q_W(edge maps)^2 (alpha = 1).
 
 Cvejic's metric: SSIM maps weighted by the local source–fused covariances.
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Cvejic et al., Int. J. Signal Process. 2005
 - **Presets:** `structural`, `liu2012`
 - **Source:** `fusion_metrics/structural.py`
@@ -464,7 +475,7 @@ Cvejic's metric: SSIM maps weighted by the local source–fused covariances.
 
 Yang's SSIM-based metric (weighted SSIM in redundant regions, maximum SSIM elsewhere).
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Yang et al., Inf. Fusion 2008
 - **Presets:** `structural`, `liu2012`
 - **Source:** `fusion_metrics/structural.py`
@@ -478,7 +489,7 @@ Yang's SSIM-based metric (weighted SSIM in redundant regions, maximum SSIM elsew
 
 SSIM of 7×7 local-entropy feature maps, weighted by the sources' relative entropy; returns mean(1 − E).
 
-- **Range / direction:** lower = better (E is a weighted similarity, so 1 − E is a dissimilarity; see README › Verification)
+- **Range / direction:** lower = better (E is a weighted similarity, so 1 − E is a dissimilarity; see README › Verification) (`DIRECTION`: `lower`)
 - **Reference:** Hossny, Nahavandi & Creighton, ICIRA 2008
 - **Presets:** —
 - **Source:** `fusion_metrics/structural.py`
@@ -492,7 +503,7 @@ SSIM of 7×7 local-entropy feature maps, weighted by the sources' relative entro
 
 Chen–Varshney metric: CSF-filtered difference energy in 16×16 regions weighted by edge energy.
 
-- **Range / direction:** ≥ 0, lower = better
+- **Range / direction:** ≥ 0, lower = better (`DIRECTION`: `lower`)
 - **Reference:** Chen & Varshney, Inf. Fusion 2007
 - **Presets:** `perception`, `liu2012`
 - **Source:** `fusion_metrics/perceptual.py`
@@ -506,7 +517,7 @@ Chen–Varshney metric: CSF-filtered difference energy in 16×16 regions weighte
 
 Chen–Blum metric: preservation of CSF-filtered local contrast.
 
-- **Range / direction:** [0, 1], higher = better
+- **Range / direction:** [0, 1], higher = better (`DIRECTION`: `higher`)
 - **Reference:** Chen & Blum, Image Vis. Comput. 2009
 - **Presets:** `perception`, `liu2012`
 - **Source:** `fusion_metrics/perceptual.py`
@@ -520,7 +531,7 @@ Chen–Blum metric: preservation of CSF-filtered local contrast.
 
 Average gradient as defined in the VIFB benchmark (central differences, 0–255 scale).
 
-- **Range / direction:** ≥ 0, higher = sharper
+- **Range / direction:** ≥ 0, higher = sharper (`DIRECTION`: `higher`)
 - **Reference:** Zhang et al., VIFB, CVPR Workshops 2020
 - **Presets:** `image`
 - **Source:** `fusion_metrics/variants.py`
@@ -534,7 +545,7 @@ Average gradient as defined in the VIFB benchmark (central differences, 0–255 
 
 Visual information fidelity VIF(A,F) + VIF(B,F), pixel-domain multiscale.
 
-- **Range / direction:** ≥ 0, higher = better
+- **Range / direction:** ≥ 0, higher = better (`DIRECTION`: `higher`)
 - **Reference:** Sheikh & Bovik, IEEE Trans. Image Process. 2006
 - **Presets:** `similarity`, `ivif`
 - **Source:** `fusion_metrics/variants.py`

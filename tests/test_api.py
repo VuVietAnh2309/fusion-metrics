@@ -67,3 +67,23 @@ def test_unknown_metric_raises():
     A, B, F = _images()
     with pytest.raises(KeyError):
         fm.evaluate(A, B, F, ["NOT_A_METRIC"])
+
+
+def test_direction_covers_every_metric_and_matches_docs():
+    import importlib.util, os
+    assert set(fm.DIRECTION) == set(fm.METRICS)
+    assert set(fm.DIRECTION.values()) <= {"higher", "lower", "zero", None}
+    spec = importlib.util.spec_from_file_location(
+        "make_api", os.path.join(os.path.dirname(__file__), "..", "docs", "make_api.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for name, (_, rng_, _) in mod.INFO.items():      # the prose in docs/API.md must agree
+        assert ("lower = better" in rng_) == (fm.DIRECTION[name] == "lower"), name
+
+
+def test_rank():
+    assert fm.rank({"avg": 0.41, "gff": 0.66, "pca": 0.52}, "Q_ABF") == ["gff", "pca", "avg"]
+    assert fm.rank({"avg": 0.9, "gff": 0.4, "bad": float("nan")}, "Q_CV") == ["gff", "avg", "bad"]
+    assert fm.rank({"over": 0.3, "under": -0.1}, "Q_SF") == ["under", "over"]
+    with pytest.raises(ValueError):
+        fm.rank({"a": 0.5}, "Q_MLI")
