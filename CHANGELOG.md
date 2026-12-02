@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `fm.DIRECTION`: whether higher, lower or near-zero is better for each of the 35 metrics (lower for `Q_CE`, `Q_NABF`,
+  `Q_H`, `Q_CV`; near 0 for `Q_SF`; none for `Q_MLI`), and `fm.rank({method: value}, name)` to order methods
+  best-first. A test keeps it in sync with the direction stated in docs/API.md.
+- docs/COMPARING.md: how the `Evaluator.py` used by many fusion repositories relates to fusion-metrics (six metrics
+  identical; MI in nats vs bits; SF, PSNR and AG defined differently) and the MATLAB behaviours a Python port must
+  reproduce. No metric values change.
+
 ## [1.4.2] — 2026-12-02
 
 ### Fixed

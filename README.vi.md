@@ -58,6 +58,8 @@ từng metric và các quy ước làm thay đổi kết quả (đổi ảnh xá
   [Why your image-fusion metrics don't match the paper](https://vuvietanh2309.github.io/blog/fusion-metrics-mismatch/).
   `evaluate()` sẽ phát `ScaleMismatchWarning` khi có ảnh trông như đã chuẩn hoá về [0, 1] (max ≤ 1); tắt bằng
   `check=False`.
+- Đa số metric cao là tốt, nhưng **`Q_CE`, `Q_NABF`, `Q_H`, `Q_CV` thấp mới tốt**, còn `Q_SF` tốt nhất khi gần 0. `fm.DIRECTION` ghi chiều tốt của từng metric; `fm.rank({phương_pháp: giá_trị}, tên)` xếp phương pháp từ tốt đến kém.
+- Số khác với bộ chấm khác (ví dụ `Evaluator.py` mà nhiều repo fusion dùng: MI tính bằng nats, SF chỉ 2 hướng, PSNR công thức khác…): xem [docs/COMPARING.md](docs/COMPARING.md).
 - `Q_AG` khác `AG_VIFB`, và `Q_VIFF` (Han et al.) khác `VIF_Sheikh` (Sheikh & Bovik). Khi báo cáo, ghi rõ dùng metric nào.
 - `MS_SSIM` thực ra là SSIM một thang (lấy trung bình SSIM(A,F) và SSIM(B,F)), đúng như file `.m` gốc.
 - `Q_UIQI` giữ đúng hành vi của `UIQI.m`: file này không đổi ảnh sang double, nên với ảnh `uint8` các phép bình phương bị bão hoà ở 255 như trong MATLAB. Muốn có UIQI theo định nghĩa gốc thì truyền ảnh `float64`.
