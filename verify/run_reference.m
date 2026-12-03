@@ -17,7 +17,7 @@ names = {'Q_MLI','Q_AG','Q_En','Q_SF','Q_PSNR','Q_CC','Q_SCD','Q_MI','Q_ABF','Q_
          'Q_M','Q_NCIE','Q_TE_Nava','Q_FSIM','AG_VIFB','VIF_Sheikh','Q_FMI_core', ...
          'Q_CI','Q_EI','Q_CE','Q_NMI','MS_SSIM','Q_UIQI', ...
          'Q_UIQI_double','Q_CE_double','Q_CE_unit', ...
-         'Q_TE','Q_NABF','Q_S','Q_Sw','Q_Se','Q_C','Q_Y','Q_H','Q_CV','Q_CB','Q_P'};
+         'Q_TE','Q_NABF','Q_S','Q_Sw','Q_Se','Q_C','Q_Y','Q_H','Q_CV','Q_CB','Q_P','WLC','WLC_irB'};
 K = numel(S.names);
 R = nan(K, numel(names));
 for k = 1:K
@@ -42,6 +42,7 @@ for k = 1:K
     R(k,32) = Q_C_exactflat(A,B,F); R(k,33) = Q_Y_exactflat(A,B,F);   % see octave_exactflat/
     R(k,34) = Q_H(A,B,F);
     R(k,35) = real(Q_CV(A,B,F)); R(k,36) = Q_CB(A,B,F); R(k,37) = Q_P(A,B,F);
+    R(k,38) = WLC(A,B,F); R(k,39) = WLC(A,B,F,'B');   % matlab_added/WLC.m (experimental)
     printf('case %d/%d done\n', k, K); fflush(stdout);
 end
 save('-v7', fullfile(here, 'reference_values.mat'), 'R', 'names');

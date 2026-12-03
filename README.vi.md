@@ -34,7 +34,7 @@ import fusion_metrics as fm
 A, B, F = fm.read_gray("MRI.png"), fm.read_gray("PET.png"), fm.read_gray("fused.png")
 fm.Q_ABF(A, B, F)                     # một metric
 fm.evaluate(A, B, F, "information")   # một nhóm metric
-fm.evaluate(A, B, F)                  # cả 35 metric
+fm.evaluate(A, B, F)                  # cả 36 metric
 ```
 
 Dòng lệnh:
@@ -60,6 +60,7 @@ từng metric và các quy ước làm thay đổi kết quả (đổi ảnh xá
   `check=False`.
 - Đa số metric cao là tốt, nhưng **`Q_CE`, `Q_NABF`, `Q_H`, `Q_CV` thấp mới tốt**, còn `Q_SF` tốt nhất khi gần 0. `fm.DIRECTION` ghi chiều tốt của từng metric; `fm.rank({phương_pháp: giá_trị}, tên)` xếp phương pháp từ tốt đến kém.
 - Số khác với bộ chấm khác (ví dụ `Evaluator.py` mà nhiều repo fusion dùng: MI tính bằng nats, SF chỉ 2 hướng, PSNR công thức khác…): xem [docs/COMPARING.md](docs/COMPARING.md).
+- `WLC` (tương phản Weber quanh mục tiêu nóng nhất trong ảnh hồng ngoại, mặc định ảnh `A`) là metric **thử nghiệm**: bài báo không công bố code nên file tham chiếu `matlab_added/WLC.m` do thư viện tự viết, ghi rõ các lựa chọn bài báo bỏ ngỏ. Khi báo cáo WLC, ghi kèm phiên bản fusion-metrics.
 - `Q_AG` khác `AG_VIFB`, và `Q_VIFF` (Han et al.) khác `VIF_Sheikh` (Sheikh & Bovik). Khi báo cáo, ghi rõ dùng metric nào.
 - `MS_SSIM` thực ra là SSIM một thang (lấy trung bình SSIM(A,F) và SSIM(B,F)), đúng như file `.m` gốc.
 - `Q_UIQI` giữ đúng hành vi của `UIQI.m`: file này không đổi ảnh sang double, nên với ảnh `uint8` các phép bình phương bị bão hoà ở 255 như trong MATLAB. Muốn có UIQI theo định nghĩa gốc thì truyền ảnh `float64`.
