@@ -87,3 +87,44 @@ def test_rank():
     assert fm.rank({"over": 0.3, "under": -0.1}, "Q_SF") == ["under", "over"]
     with pytest.raises(ValueError):
         fm.rank({"a": 0.5}, "Q_MLI")
+
+
+def _ir_scene(n=96, seed=3):
+    """A dark infrared frame with three hot targets, and a textured visible frame."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:n, 0:n]
+    ir = 40 + rng.normal(0, 4, (n, n))
+    for cy, cx in ((20, 25), (60, 70), (75, 20)):
+        ir += 180 * np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / 18.0)
+    vis = 120 + 60 * np.sin(xx / 6.0) * np.cos(yy / 9.0) + rng.normal(0, 3, (n, n))
+    return ir.clip(0, 255).round().astype(np.uint8), vis.clip(0, 255).round().astype(np.uint8)
+
+
+def test_wlc_properties():
+    ir, vis = _ir_scene()
+    assert "WLC" in fm.EXPERIMENTAL and fm.DIRECTION["WLC"] == "higher"
+    keep = fm.WLC(ir, vis, ir)                     # F = the infrared image: targets stand out
+    avg = fm.WLC(ir, vis, ((ir.astype(float) + vis) / 2).round().astype(np.uint8))
+    assert keep > avg > 0                          # averaging with the visible frame dilutes the targets
+    inv = fm.WLC(ir, vis, 255 - ir)                # targets darker than their ring
+    assert inv < 0
+    F = ir.astype(float)
+    assert abs(fm.WLC(ir, vis, 0.5 * F) - fm.WLC(ir, vis, F)) < 1e-6   # ratio: scale-free up to eps
+    assert fm.WLC(ir, vis, F, ir="A") == fm.WLC(vis, ir, F, ir="B")
+
+
+def test_wlc_edge_cases():
+    flat = np.full((32, 32), 90, np.uint8)
+    assert np.isnan(fm.WLC(flat, flat, flat))      # every pixel is a target: no background ring
+    with pytest.raises(ValueError):
+        fm.WLC(flat, flat, flat, ir="C")
+    with pytest.raises(ValueError):
+        fm.WLC(flat, flat, flat[:16])
+
+
+def test_wlc_percentile_is_matlab_prctile():
+    from fusion_metrics.contrast import _prctile
+    x = np.random.default_rng(0).integers(0, 256, 1001).astype(float)
+    assert _prctile(x, 98) == pytest.approx(np.percentile(x, 98, method="hazen"))
+    assert _prctile([1.0, 2.0], 98) == 2.0         # beyond the last point: the maximum, as MATLAB
+    assert _prctile([5.0, 1.0, 3.0, 2.0], 50) == 2.5

@@ -54,6 +54,8 @@ def python_values(S, names):
             if n == "Q_FMI_core":
                 row[n] = M.Q_FMI(S[f"EA{k}"].astype(float), S[f"EB{k}"].astype(float),
                                  S[f"EF{k}"].astype(float), feature="none")
+            elif n == "WLC_irB":                                  # infrared source = B
+                row[n] = M.WLC(A, B, F, ir="B")
             elif n.endswith("_double") or n.endswith("_unit"):     # same metric, other input class
                 base, scale = (n[:-7], 1.0) if n.endswith("_double") else (n[:-5], 255.0)
                 fn, src = M.METRICS[base]

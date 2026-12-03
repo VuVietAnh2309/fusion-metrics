@@ -54,7 +54,7 @@ F = fm.read_gray("fused.png")
 
 fm.Q_ABF(A, B, F)                       # one metric
 fm.evaluate(A, B, F, "information")     # a preset -> {"Q_MI": ..., "Q_NCIE": ..., ...}
-fm.evaluate(A, B, F)                    # all 35 metrics
+fm.evaluate(A, B, F)                    # all 36 metrics
 ```
 
 ## 📐 Metrics
@@ -106,6 +106,7 @@ explained in [docs/COMPARING.md](https://github.com/VuVietAnh2309/fusion-metrics
 | `Q_SCD(A,B,F)` | Sum of the correlations of differences | Aslantas & Bendes, *AEU* 2015 |
 | `VIF_Sheikh(A,B,F)` | VIF(A,F) + VIF(B,F) | Sheikh & Bovik, *IEEE TIP* 2006 |
 | `Q_VIFF(A,B,F)` | Visual information fidelity for fusion | Han et al., *Inf. Fusion* 2013 |
+| `WLC(A,B,F)` | **Experimental.** Weber local contrast of F on the hottest infrared targets (source `A` by default, `ir="B"` to switch) vs a 5×5 ring around them | Wang, Xie & Li, arXiv:2512.15211 (preprint) |
 
 The taxonomy follows Liu et al., *“Objective assessment of multiresolution image fusion algorithms for context
 enhancement in night vision”*, IEEE TPAMI 2012. **Please cite the original paper of every metric you report.**
@@ -113,6 +114,9 @@ enhancement in night vision”*, IEEE TPAMI 2012. **Please cite the original pap
 > [!NOTE]
 > Two pairs look alike but are different metrics: `Q_AG` vs `AG_VIFB` (different differences and scale), and
 > `Q_VIFF` (Han et al.) vs `VIF_Sheikh` (Sheikh & Bovik). State which one you use.
+> `WLC` is **experimental** (`fm.EXPERIMENTAL`): its paper publishes no code, so `matlab_added/WLC.m` is a reference
+> written for this library and lists the choices the paper leaves open (percentile method, 5×5 square element,
+> ε = 1e-6). Its definition may change in a minor release; report the fusion-metrics version with WLC values.
 > `Q_CI` (SD) and `Q_EI` work on different scales: `Q_CI` on [0, 1], `Q_EI` on the input scale.
 > `Q_UIQI` follows `UIQI.m`, which does not convert its inputs to double: with `uint8` images the products
 > inside it saturate at 255 exactly as in MATLAB. Pass `float64` images for the textbook UIQI.
@@ -129,7 +133,7 @@ enhancement in night vision”*, IEEE TPAMI 2012. **Please cite the original pap
 | `liu2012` | the twelve metrics compared by Liu et al., *TPAMI* 2012: `Q_NMI`, `Q_TE`, `Q_NCIE`, `Q_ABF`, `Q_M`, `Q_SF`, `Q_P`, `Q_S`, `Q_C`, `Q_Y`, `Q_CV`, `Q_CB` |
 | `similarity` | `Q_PSNR`, `Q_CC`, `Q_SCD`, `VIF_Sheikh`, `Q_VIFF` |
 | `ivif` | `Q_En` (EN), `Q_CI` (SD), `SF`, `Q_MI` (MI), `Q_SCD` (SCD), `VIF_Sheikh` (VIF), `Q_ABF` (Qabf), `MS_SSIM` (SSIM) — the table most infrared–visible fusion papers report (CDDFuse, DDFM, …) |
-| `all` | all 35 |
+| `all` | all 36 |
 
 ## 💻 Command line
 
@@ -193,7 +197,7 @@ The self-test scores 7 seeded synthetic cases chosen to hit every code path — 
 low range [0, 40], {0, 1} images, odd size 255×257, and 512×512 — and compares the Python values with those produced by
 the original `.m` files in GNU Octave:
 
-- **All checks agree** — the 35 metrics (with `Q_FMI` checked on stored edge maps), plus `Q_UIQI` and `Q_CE` on
+- **All checks agree** — the 36 metrics (the experimental `WLC` against its own reference, `matlab_added/WLC.m`, with the infrared source as `A` and as `B`) (with `Q_FMI` checked on stored edge maps), plus `Q_UIQI` and `Q_CE` on
   `float64` and [0, 1] inputs — with relative error ≤ 1.7e-12 (most ≈ 1e-15), and `edge_sobel` reproduces the stored
   edge maps pixel for pixel.
 

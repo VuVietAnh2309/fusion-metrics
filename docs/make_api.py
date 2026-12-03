@@ -23,6 +23,12 @@ INFO = {
     "Q_AG": ("Average gradient with forward differences on the [0, 1] scale.", "≥ 0, higher = sharper", "—"),
     "AG_VIFB": ("Average gradient as defined in the VIFB benchmark (central differences, 0–255 scale).",
                 "≥ 0, higher = sharper", "Zhang et al., VIFB, CVPR Workshops 2020"),
+    "WLC": ("EXPERIMENTAL. Weber-inspired local contrast: how much brighter F is on the hottest infrared targets "
+            "(source at or above its 98th percentile) than on the ring a 5x5 dilation adds around them. `ir=\"A\"` "
+            "names the infrared source. The paper publishes no code; the open choices are listed in "
+            "`matlab_added/WLC.m`.",
+            "unbounded, higher = better (negative: targets darker than their surroundings)",
+            "Wang, Xie & Li, arXiv:2512.15211 (preprint)"),
     "Q_MI": ("Mutual information MI(A,F) + MI(B,F).", "bits, higher = better", "Qu et al., Electron. Lett. 2002"),
     "Q_NCIE": ("Nonlinear correlation information entropy between A, B and F.", "[0, 1], higher = better",
                "Wang, Shen & Jin, 2008"),

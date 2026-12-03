@@ -5,13 +5,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-03
+
 ### Added
-- `fm.DIRECTION`: whether higher, lower or near-zero is better for each of the 35 metrics (lower for `Q_CE`, `Q_NABF`,
+- `WLC(A, B, F, ir="A")` — **experimental** Weber-inspired local contrast (Wang, Xie & Li, arXiv:2512.15211): how
+  much brighter the fused image is on the hottest infrared targets (source at or above its 98th percentile) than on
+  the ring a 5×5 dilation adds around them. The paper publishes no code, so `matlab_added/WLC.m` is a reference
+  written for this library; it lists the choices the paper leaves open (MATLAB `prctile`, square 5×5 element,
+  ε = 1e-6, NaN without a background ring). The Python port matches it exactly on the 7 self-test cases with the
+  infrared source as `A` and as `B` (reference values from GNU Octave 11.3; the other 35 metrics keep their Octave
+  10.3 references). `fm.EXPERIMENTAL` lists such metrics; their definition may change in a minor release.
+  `evaluate()` without names, the `all` preset and the CLI now report 36 metrics.
+- `fm.DIRECTION`: whether higher, lower or near-zero is better for each metric (lower for `Q_CE`, `Q_NABF`,
   `Q_H`, `Q_CV`; near 0 for `Q_SF`; none for `Q_MLI`), and `fm.rank({method: value}, name)` to order methods
   best-first. A test keeps it in sync with the direction stated in docs/API.md.
 - docs/COMPARING.md: how the `Evaluator.py` used by many fusion repositories relates to fusion-metrics (six metrics
   identical; MI in nats vs bits; SF, PSNR and AG defined differently) and the MATLAB behaviours a Python port must
   reproduce. No metric values change.
+
+### Unchanged
+- The values of the 35 existing metrics are bit-identical to 1.4.2 (self-test and the API examples).
 
 ## [1.4.2] — 2026-12-02
 

@@ -18,12 +18,13 @@ from .phase import Q_P
 from .fsim import Q_FSIM
 from .fmi import Q_FMI, edge_sobel
 from .variants import AG_VIFB, VIF_Sheikh
+from .contrast import WLC
 
 import warnings as _warnings
 
 import numpy as _np
 
-__version__ = "1.4.2"
+__version__ = "1.5.0"
 __author__ = "Vu Viet Anh (Vũ Việt Anh)"
 __email__ = "vietanhresearcher@gmail.com"
 
@@ -41,6 +42,7 @@ METRICS = {
     "Q_Y": (Q_Y, True), "Q_H": (Q_H, True), "Q_CV": (Q_CV, True), "Q_CB": (Q_CB, True),
     # widely used alternative definitions; MATLAB references in ../matlab_added/
     "AG_VIFB": (AG_VIFB, False), "VIF_Sheikh": (VIF_Sheikh, True),
+    "WLC": (WLC, True),
 }
 
 # Ready-made metric groups (Liu et al., TPAMI 2012 taxonomy, plus image statistics).
@@ -58,6 +60,10 @@ PRESETS = {
     "ivif": ["Q_En", "Q_CI", "SF", "Q_MI", "Q_SCD", "VIF_Sheikh", "Q_ABF", "MS_SSIM"],
 }
 PRESETS["all"] = list(METRICS)
+
+# Metrics whose reference .m was written for fusion-metrics because the paper publishes no code:
+# the open choices are documented in the .m file, and the definition may change in a minor release.
+EXPERIMENTAL = {"WLC"}
 
 # Which value is better when ranking fusion methods by one metric:
 #   "higher" / "lower", "zero" (closest to 0 is best; the sign shows over- or under-sharpening),
@@ -218,6 +224,6 @@ def evaluate_dirs(dir_a, dir_b, dir_f, names=None, reader=None, jobs=1, progress
                 progress(i, len(tasks), r["image"])
     return rows
 
-__all__ = list(METRICS) + ["METRICS", "PRESETS", "DIRECTION", "rank", "evaluate", "evaluate_files", "evaluate_dirs", "check_range",
+__all__ = list(METRICS) + ["METRICS", "PRESETS", "DIRECTION", "EXPERIMENTAL", "rank", "evaluate", "evaluate_files", "evaluate_dirs", "check_range",
                            "ScaleMismatchWarning", "ConstantImageWarning", "read_gray", "read_gray_cv", "rgb2gray",
                            "edge_sobel", "__version__"]
