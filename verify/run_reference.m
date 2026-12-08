@@ -1,8 +1,9 @@
 % Compute the reference values of the self-test with the ORIGINAL .m files (GNU Octave).
 %   octave-cli run_reference.m     (reads reference_cases.mat, writes reference_values.mat)
 % Q_C / Q_Y: the reference is octave_exactflat/ (constant windows in exact arithmetic).
-% Shims (octave_shims/): dwt2 (Haar, absent in Octave) and imgradientxy (MATLAB boundary
-% convention). Q_FMI is evaluated with feature 'none' on stored Sobel edge maps, because
+% Shims (octave_shims/): dwt2 (Haar, absent in Octave), imgradientxy (MATLAB boundary
+% convention) and mean (MATLAB's plain sum/n; Octave >= 11 uses a compensated sum that moves
+% Q_FMI by up to 0.12). With the shims, Octave 10.3 and 11.3 give the same references. Q_FMI is evaluated with feature 'none' on stored Sobel edge maps, because
 % Octave's edge() thins differently from MATLAB's.
 warning('off', 'all');
 pkg load image
