@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Verification
+
+- `verify/run_reference.m` now gives the same reference values under GNU Octave 11.3 as under 10.3. Octave 11
+  changed `mean` to a compensated sum, and its different round-off flipped the exact-equality branches in `Q_FMI.m`
+  (`Q_FMI_core` moved by up to 0.12 on the `saturated` case). A `mean` shim with MATLAB's plain `sum / n` restores
+  the 10.3 values exactly. No metric values changed: the library already matched MATLAB.
+
 ## [1.5.0] — 2026-12-03
 
 ### Added
