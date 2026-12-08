@@ -20,6 +20,9 @@ classifiers = [
 ]
 dependencies = ["numpy", "scipy", "opencv-python"]
 
+[project.optional-dependencies]
+torch = ["torch>=2.1"]
+
 [project.urls]
 Homepage = "https://github.com/VuVietAnh2309/fusion-metrics"
 Documentation = "https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/API.md"

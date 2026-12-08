@@ -156,6 +156,31 @@ per-image rows.
 
 All 35 metrics on 16 PET–MRI slices (256×256, Apple M-series): 59 s with 1.3.0 → 49 s serial → **17 s with `-j 4`**.
 
+## ⚡ PyTorch: a whole batch at once, on the GPU
+
+For validation loops, the eight metrics of the `ivif` preset (EN, SD, SF, MI, SCD, VIF, Qabf, SSIM) also exist as
+batched PyTorch functions. They take `(N, H, W)` or `(N, 1, H, W)` tensors on any device and return one value per image.
+
+```bash
+pip install "fusion-metrics[torch]"
+```
+
+```python
+from fusion_metrics.torch import evaluate
+
+scores = evaluate(A, B, F)          # dict: name -> tensor of shape (N,)
+scores["Q_ABF"].mean()
+```
+
+- **Same numbers as the NumPy port.** In float64 (the default on CPU and CUDA) every value matches `fusion_metrics`
+  to round-off; `tests/test_torch.py` checks all eight metrics on the seven MATLAB/Octave reference cases. In
+  float32 (`dtype=torch.float32`, and always on Apple MPS, which has no float64) values agree to about 1e-5.
+- **Faster.** 16 infrared–visible pairs of 480×640, all eight metrics (Apple M-series): NumPy 23.8 s, PyTorch on
+  the CPU 2.4 s, on the Mac GPU (MPS, float32) 0.46 s.
+- **Evaluation, not losses.** Histograms (EN, MI) and Qabf's branch rules are not differentiable, so the functions
+  run under `torch.no_grad()`.
+- Pass the original `uint8` tensors for MI: like `fm.Q_MI`, it follows MATLAB's saturating `uint8` arithmetic.
+
 ## ⚠️ Conventions that change the numbers
 
 - **Gray conversion.** `read_gray` reproduces MATLAB `imread` + `rgb2gray` (0.298936, 0.587043, 0.114021, rounded) —

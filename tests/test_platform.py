@@ -14,7 +14,7 @@ PKG = pathlib.Path(fm.__file__).parent
 def test_bincount_only_called_from_imhist():
     """A direct np.bincount call elsewhere would bring the 32-bit crash back."""
     offenders = [f"{p.name}:{i}" for p in PKG.glob("*.py") for i, line in enumerate(p.read_text().splitlines(), 1)
-                 if re.search(r"\bbincount\(", line) and not (p.name == "_matlab.py")]
+                 if re.search(r"\bnp\.bincount\(", line) and not (p.name == "_matlab.py")]   # torch.bincount is fine
     assert offenders == []
 
 

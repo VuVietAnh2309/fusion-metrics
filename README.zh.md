@@ -57,6 +57,23 @@ print(fm.evaluate(A, B, F, "ivif"))
 
 共 36 个指标（其中 `WLC` 为实验性指标）。每个指标的原始论文、取值范围和示例见 [README](README.md#-metrics) 与 [API 文档](docs/API.md)。
 
+## PyTorch 批量计算（GPU）
+
+`ivif` 预设中的 8 个指标（EN、SD、SF、MI、SCD、VIF、Qabf、SSIM）另有 PyTorch 批量版本，可直接用于训练时的验证循环：
+
+```bash
+pip install "fusion-metrics[torch]"
+```
+
+```python
+from fusion_metrics.torch import evaluate
+scores = evaluate(A, B, F)   # (N, H, W) 或 (N, 1, H, W) 张量 -> {指标名: 形状为 (N,) 的张量}
+```
+
+float64（CPU 与 CUDA 上的默认精度）下与 NumPy 版本的结果一致（仅有舍入误差）；float32（Apple MPS 只支持 float32）误差约 1e-5。
+16 对 480×640 图像、全部 8 个指标：NumPy 23.8 秒，PyTorch CPU 2.4 秒，Mac GPU 0.46 秒。
+这些函数用于评估，不可作为损失函数（直方图等操作不可微）。
+
 ## 常见问题：为什么我的数值对不上？
 
 1. **尺度不一致。** 融合图在 [0,1]、源图像在 [0,255]（或反过来）时，Qabf 会接近 0：同一组图像在尺度一致时
