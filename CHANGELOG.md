@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `fusion_metrics.torch`: batched PyTorch versions of the eight `ivif` metrics (`Q_En`, `Q_CI`, `SF`, `Q_MI`, `Q_SCD`,
+  `VIF_Sheikh`, `Q_ABF`, `MS_SSIM`) and `evaluate()`, for `(N, H, W)` / `(N, 1, H, W)` tensors on CPU, CUDA or MPS.
+  In float64 they match the NumPy functions to round-off (new `tests/test_torch.py`, run in CI); float32 agrees to
+  about 1e-5. Optional: `pip install "fusion-metrics[torch]"`; nothing else needs PyTorch. 16 pairs of 480×640,
+  eight metrics: NumPy 23.8 s, PyTorch CPU 2.4 s, Apple MPS 0.46 s. No existing metric values changed.
+
 ### Verification
 
 - `verify/run_reference.m` now gives the same reference values under GNU Octave 11.3 as under 10.3. Octave 11

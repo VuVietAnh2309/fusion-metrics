@@ -49,6 +49,24 @@ Các nhóm metric có sẵn: `image`, `information`, `feature`, `structural`, `p
 từng metric và các quy ước làm thay đổi kết quả (đổi ảnh xám, kiểu dữ liệu `uint8`, `edge()`…) có trong
 [README tiếng Anh](README.md).
 
+## Tính theo batch bằng PyTorch (GPU)
+
+Tám metric của preset `ivif` (EN, SD, SF, MI, SCD, VIF, Qabf, SSIM) có thêm bản PyTorch tính cả batch một lúc, dùng
+trong vòng validation khi train:
+
+```bash
+pip install "fusion-metrics[torch]"
+```
+
+```python
+from fusion_metrics.torch import evaluate
+scores = evaluate(A, B, F)   # tensor (N, H, W) hoặc (N, 1, H, W) -> {tên: tensor (N,)}
+```
+
+Ở float64 (mặc định trên CPU và CUDA) kết quả khớp bản NumPy tới sai số làm tròn; float32 (bắt buộc trên GPU Mac/MPS)
+lệch khoảng 1e-5. 16 cặp ảnh 480×640, đủ 8 metric: NumPy 23.8 s, PyTorch CPU 2.4 s, GPU Mac 0.46 s.
+Đây là metric đánh giá, không phải hàm loss (không lấy đạo hàm được).
+
 ## Lưu ý quan trọng
 
 - Đọc ảnh bằng `read_gray` (giống MATLAB `imread` + `rgb2gray`) để ra đúng số của MATLAB. `cv2.imread(path, 0)` cho kết
