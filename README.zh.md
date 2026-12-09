@@ -29,6 +29,7 @@ pip install fusion-metrics
 
 ```bash
 fusion-metrics --dirs ir/ vi/ fused/ --preset ivif --csv results.csv
+fusion-metrics table avg.csv gff.csv results.csv -f latex   # 多方法对比表（均值 ± 标准差，最优值加粗）
 fusion-metrics --list          # 查看全部指标和预设
 ```
 

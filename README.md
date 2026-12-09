@@ -150,6 +150,22 @@ fusion-metrics --dirs data/MRI data/PET results/MyMethod --preset all --csv myme
 fusion-metrics --list        # metrics and presets
 ```
 
+Compare methods: one `--csv` file per method (the file name becomes the method name) → a table with mean ± sample
+std, ↑/↓ from `DIRECTION` and the best value in bold. It refuses CSVs scored on different images.
+
+```bash
+fusion-metrics table avg.csv max.csv --metrics Q_En Q_MI Q_ABF -d 3   # markdown (default), output below
+fusion-metrics table avg.csv gff.csv mymethod.csv -f latex -o table.tex --metrics Q_ABF Q_MI VIF_Sheikh
+```
+
+| Method | Q_En ↑ | Q_MI ↑ | Q_ABF ↑ |
+|:--|--:|--:|--:|
+| avg | 5.703 ± 0.118 | 2.612 ± 0.214 | 0.380 ± 0.015 |
+| max | **6.107 ± 0.092** | **6.591 ± 0.189** | **0.495 ± 0.010** |
+
+`-f csv` keeps full precision, `--no-std` prints means only. From Python: `fm.table.compare({method: rows})` and
+`fm.table.render(summary, "latex")`.
+
 Add `--json` for machine-readable output, or `--reader cv` to use the OpenCV gray conversion instead of MATLAB's.
 From Python, `fm.evaluate_dirs("data/MRI", "data/PET", "results/MyMethod", "all", jobs=4)` returns the same
 per-image rows.

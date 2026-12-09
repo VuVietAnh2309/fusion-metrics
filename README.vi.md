@@ -42,6 +42,7 @@ Dòng lệnh:
 ```bash
 fusion-metrics MRI.png PET.png fused.png --preset feature
 fusion-metrics --dirs data/MRI data/PET results/MyMethod --csv mymethod.csv   # chấm cả thư mục (in mean ± std)
+fusion-metrics table avg.csv gff.csv mymethod.csv -f latex   # bảng so sánh các phương pháp, giá trị tốt nhất in đậm
 python verify/selftest.py                                                     # tự kiểm tra, in "ALL OK"
 ```
 
