@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.0] — 2026-12-09
 
 ### Added
 
@@ -12,7 +12,6 @@ All notable changes to this project are documented here. The format follows
   and the best value in bold (ties all bold; none for `Q_MLI`). It refuses result sets scored on different images,
   so a table never mixes test sets. Python: `fm.table.compare()`, `fm.table.compare_csv()`, `fm.table.render()`.
   New `tests/test_table.py`. No metric values changed.
-
 - `fusion_metrics.torch`: batched PyTorch versions of the eight `ivif` metrics (`Q_En`, `Q_CI`, `SF`, `Q_MI`, `Q_SCD`,
   `VIF_Sheikh`, `Q_ABF`, `MS_SSIM`) and `evaluate()`, for `(N, H, W)` / `(N, 1, H, W)` tensors on CPU, CUDA or MPS.
   In float64 they match the NumPy functions to round-off (new `tests/test_torch.py`, run in CI); float32 agrees to
@@ -25,6 +24,10 @@ All notable changes to this project are documented here. The format follows
   changed `mean` to a compensated sum, and its different round-off flipped the exact-equality branches in `Q_FMI.m`
   (`Q_FMI_core` moved by up to 0.12 on the `saturated` case). A `mean` shim with MATLAB's plain `sum / n` restores
   the 10.3 values exactly. No metric values changed: the library already matched MATLAB.
+
+### Unchanged
+
+- The values of all 36 metrics are bit-identical to 1.5.0 (self-test and the API examples).
 
 ## [1.5.0] — 2026-12-03
 
@@ -156,7 +159,9 @@ No changes to the metric code: every value is identical to 1.4.0.
 - `fusion-metrics` command-line tool (single image or whole folders → CSV/JSON).
 - Self-test against Octave reference values; CI on Python 3.10–3.13; PyPI release via Trusted Publishing.
 
-[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.3.0...v1.4.0
