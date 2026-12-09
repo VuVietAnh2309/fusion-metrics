@@ -224,6 +224,8 @@ def evaluate_dirs(dir_a, dir_b, dir_f, names=None, reader=None, jobs=1, progress
                 progress(i, len(tasks), r["image"])
     return rows
 
+from . import table  # noqa: E402  (comparison tables; uses the names above)
+
 __all__ = list(METRICS) + ["METRICS", "PRESETS", "DIRECTION", "EXPERIMENTAL", "rank", "evaluate", "evaluate_files", "evaluate_dirs", "check_range",
                            "ScaleMismatchWarning", "ConstantImageWarning", "read_gray", "read_gray_cv", "rgb2gray",
                            "edge_sobel", "__version__"]

@@ -149,6 +149,12 @@ def main():
            + ". `rank({method: value}, name)` orders methods best-first by that metric, NaN last.", "",
            "```python", '>>> fm.rank({"avg": 0.41, "gff": 0.66, "pca": 0.52}, "Q_ABF")', "['gff', 'pca', 'avg']",
            '>>> fm.rank({"avg": 0.9, "gff": 0.4}, "Q_CV")', "['gff', 'avg']", "```", "",
+           "### `table.compare(results, names=None) -> dict` · `table.render(summary, fmt, decimals=4, std=True)`", "",
+           "`results` is `{method: evaluate_dirs() rows}`; `table.compare_csv(paths)` reads the `--csv` files instead "
+           "(method = file name). `compare` gives mean, sample std and the best method(s) per metric by `DIRECTION` "
+           "(ties all count, none for `Q_MLI`) and raises `ValueError` when the methods were scored on different "
+           "images. `render` returns a `\"markdown\"` table, a `\"latex\"` booktabs tabular or `\"csv\"` text, "
+           "best value in bold.", "",
            "## Metrics", ""]
     for name, (fn, src) in fm.METRICS.items():
         what, rng_, ref = INFO[name]
@@ -164,6 +170,8 @@ def main():
                 "```python", f">>> {call}", f"{vals[name]:.6f}", "```", ""]
     out += ["## Command line", "", "```text", "fusion-metrics A B F [--preset NAME | --metrics NAME ...] "
             "[--reader matlab|cv] [--json]", "fusion-metrics --dirs DIR_A DIR_B DIR_F [--csv FILE] ...",
+            "fusion-metrics table METHOD.csv ... [--format markdown|latex|csv] [--metrics NAME ...] [-d N] "
+            "[--no-std] [-o FILE]",
             "fusion-metrics --list | --version", "```", ""]
     with open(os.path.join(HERE, "API.md"), "w") as fh:
         fh.write("\n".join(out))

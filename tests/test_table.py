@@ -1,0 +1,123 @@
+"""Tests of the comparison tables (fusion_metrics.table, `fusion-metrics table`)."""
+import csv
+
+import numpy as np
+import pytest
+
+import fusion_metrics as fm
+from fusion_metrics import cli
+from fusion_metrics.table import compare, compare_csv, render
+
+
+def _rows(values, images=("i1", "i2", "i3")):
+    """values: {metric: [per-image values]}"""
+    return [{"image": im, **{k: float(v[i]) for k, v in values.items()}} for i, im in enumerate(images)]
+
+
+def _write(path, rows):
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    return str(path)
+
+
+RESULTS = {
+    "avg": _rows({"Q_ABF": [0.40, 0.42, 0.44], "Q_CE": [1.0, 1.2, 1.4], "Q_SF": [-0.30, -0.20, -0.10]}),
+    "gff": _rows({"Q_ABF": [0.60, 0.66, 0.72], "Q_CE": [0.5, 0.7, 0.9], "Q_SF": [0.05, 0.02, 0.05]}),
+    "pca": _rows({"Q_ABF": [0.50, 0.52, 0.54], "Q_CE": [2.0, 2.0, 2.0], "Q_SF": [0.4, 0.4, 0.4]}),
+}
+
+
+def test_mean_std_and_best_follow_direction():
+    s = compare(RESULTS)
+    assert s["methods"] == ["avg", "gff", "pca"] and s["metrics"] == ["Q_ABF", "Q_CE", "Q_SF"]
+    assert s["n_images"] == 3
+    assert s["mean"]["gff"]["Q_ABF"] == pytest.approx(0.66)
+    assert s["std"]["gff"]["Q_ABF"] == pytest.approx(np.std([0.60, 0.66, 0.72], ddof=1))
+    assert s["best"]["Q_ABF"] == ["gff"]          # higher is better
+    assert s["best"]["Q_CE"] == ["gff"]           # lower is better
+    assert s["best"]["Q_SF"] == ["gff"]           # closest to zero
+    for m in s["methods"]:
+        assert fm.rank({k: s["mean"][k]["Q_ABF"] for k in s["methods"]}, "Q_ABF")[0] == s["best"]["Q_ABF"][0]
+
+
+def test_ties_are_all_best_and_mli_has_none():
+    r = {"a": _rows({"Q_En": [7, 7, 7], "Q_MLI": [100, 100, 100]}),
+         "b": _rows({"Q_En": [7, 7, 7], "Q_MLI": [120, 120, 120]})}
+    s = compare(r)
+    assert s["best"]["Q_En"] == ["a", "b"]
+    assert s["best"]["Q_MLI"] == []
+
+
+def test_different_images_are_refused():
+    r = {"a": _rows({"Q_En": [1, 2, 3]}), "b": _rows({"Q_En": [1, 2]}, images=("i1", "i2"))}
+    with pytest.raises(ValueError, match="different images"):
+        compare(r)
+
+
+def test_metric_selection_and_missing_metric():
+    assert compare(RESULTS, ["Q_CE"])["metrics"] == ["Q_CE"]
+    with pytest.raises(ValueError, match="Q_MI"):
+        compare(RESULTS, ["Q_MI"])
+
+
+def test_render_markdown():
+    out = render(compare(RESULTS), "markdown", decimals=2)
+    lines = out.splitlines()
+    assert lines[0] == "| Method | Q_ABF ↑ | Q_CE ↓ | Q_SF →0 |"
+    assert "| gff | **0.66 ± 0.06** | **0.70 ± 0.20** | **0.04 ± 0.02** |" in lines
+    assert "over 3 images" in out
+
+
+def test_render_latex_escapes_and_bolds():
+    out = render(compare(RESULTS), "latex", decimals=2, std=False)
+    assert r"Q\_ABF $\uparrow$" in out
+    assert r"gff & \textbf{0.66} & \textbf{0.70} & \textbf{0.04} \\" in out
+    assert out.startswith(r"\begin{tabular}{lccc}")
+
+
+def test_render_csv_keeps_full_precision():
+    out = render(compare(RESULTS), "csv")
+    rows = list(csv.DictReader(out.splitlines()))
+    assert rows[1]["method"] == "gff" and float(rows[1]["Q_ABF"]) == pytest.approx(0.66, abs=1e-15)
+    assert "Q_ABF_std" in rows[1]
+
+
+def test_cli_table_from_csv_files(tmp_path, capsys):
+    paths = [_write(tmp_path / f"{m}.csv", rows) for m, rows in RESULTS.items()]
+    assert cli.main(["table", *paths, "--metrics", "Q_ABF", "-d", "3"]) == 0
+    out = capsys.readouterr().out
+    assert "| gff | **0.660 ± 0.060** |" in out
+
+
+def test_cli_table_output_file_and_mismatch_error(tmp_path, capsys):
+    a = _write(tmp_path / "a.csv", _rows({"Q_En": [1, 2, 3]}))
+    b = _write(tmp_path / "b.csv", _rows({"Q_En": [1, 2]}, images=("i1", "i2")))
+    with pytest.raises(SystemExit):
+        cli.main(["table", a, b])
+    assert "different images" in capsys.readouterr().err
+    out = tmp_path / "t.tex"
+    assert cli.main(["table", a, "-f", "latex", "-o", str(out)]) == 0
+    assert out.read_text().startswith(r"\begin{tabular}")
+
+
+def test_end_to_end_with_dirs_csv(tmp_path, capsys):
+    """CSV written by `--dirs --csv` feeds straight into `table`."""
+    import cv2
+    rng = np.random.default_rng(1)
+    for d in ("A", "B", "m1", "m2"):
+        (tmp_path / d).mkdir()
+    for s in ("x", "y"):
+        A = rng.integers(0, 256, (32, 32), dtype=np.uint8)
+        B = rng.integers(0, 256, (32, 32), dtype=np.uint8)
+        cv2.imwrite(str(tmp_path / "A" / f"{s}.png"), A)
+        cv2.imwrite(str(tmp_path / "B" / f"{s}.png"), B)
+        cv2.imwrite(str(tmp_path / "m1" / f"{s}.png"), ((A.astype(float) + B) / 2).round().astype(np.uint8))
+        cv2.imwrite(str(tmp_path / "m2" / f"{s}.png"), np.maximum(A, B))
+    for m in ("m1", "m2"):
+        cli.main(["--dirs", str(tmp_path / "A"), str(tmp_path / "B"), str(tmp_path / m),
+                  "--metrics", "Q_En", "SF", "--csv", str(tmp_path / f"{m}.csv"), "--json"])
+    capsys.readouterr()
+    s = compare_csv([str(tmp_path / "m1.csv"), str(tmp_path / "m2.csv")])
+    assert s["methods"] == ["m1", "m2"] and s["metrics"] == ["Q_En", "SF"] and s["n_images"] == 2

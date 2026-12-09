@@ -63,6 +63,10 @@ Image readers and MATLAB's exact `rgb2gray` (coefficients 0.298936, 0.587043, 0.
 ['gff', 'avg']
 ```
 
+### `table.compare(results, names=None) -> dict` · `table.render(summary, fmt, decimals=4, std=True)`
+
+`results` is `{method: evaluate_dirs() rows}`; `table.compare_csv(paths)` reads the `--csv` files instead (method = file name). `compare` gives mean, sample std and the best method(s) per metric by `DIRECTION` (ties all count, none for `Q_MLI`) and raises `ValueError` when the methods were scored on different images. `render` returns a `"markdown"` table, a `"latex"` booktabs tabular or `"csv"` text, best value in bold.
+
 ## Metrics
 
 ### `Q_MLI(F) -> float`
@@ -574,5 +578,6 @@ EXPERIMENTAL. Weber-inspired local contrast: how much brighter F is on the hotte
 ```text
 fusion-metrics A B F [--preset NAME | --metrics NAME ...] [--reader matlab|cv] [--json]
 fusion-metrics --dirs DIR_A DIR_B DIR_F [--csv FILE] ...
+fusion-metrics table METHOD.csv ... [--format markdown|latex|csv] [--metrics NAME ...] [-d N] [--no-std] [-o FILE]
 fusion-metrics --list | --version
 ```

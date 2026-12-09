@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `fusion-metrics table`: compare methods from their `--dirs ... --csv` files (one file per method, named after
+  the file) in a markdown table, a LaTeX booktabs tabular or CSV, with mean ± sample std, ↑/↓ from `DIRECTION`
+  and the best value in bold (ties all bold; none for `Q_MLI`). It refuses result sets scored on different images,
+  so a table never mixes test sets. Python: `fm.table.compare()`, `fm.table.compare_csv()`, `fm.table.render()`.
+  New `tests/test_table.py`. No metric values changed.
+
 - `fusion_metrics.torch`: batched PyTorch versions of the eight `ivif` metrics (`Q_En`, `Q_CI`, `SF`, `Q_MI`, `Q_SCD`,
   `VIF_Sheikh`, `Q_ABF`, `MS_SSIM`) and `evaluate()`, for `(N, H, W)` / `(N, 1, H, W)` tensors on CPU, CUDA or MPS.
   In float64 they match the NumPy functions to round-off (new `tests/test_torch.py`, run in CI); float32 agrees to

@@ -8,6 +8,9 @@ Score one fused image:
 Score a whole method (files matched by name across three folders) and write a CSV; the summary
 gives mean ± sample standard deviation over the images:
     fusion-metrics --dirs srcA/ srcB/ fused/ --preset all --csv results.csv --jobs 4
+
+Compare methods (one such CSV per method, named after the file) in a markdown / LaTeX / CSV table:
+    fusion-metrics table avg.csv gff.csv ours.csv --format latex
 """
 import argparse
 import csv
@@ -21,7 +24,9 @@ from . import METRICS, PRESETS, __version__, evaluate, evaluate_dirs, read_gray,
 
 def _parser():
     p = argparse.ArgumentParser(prog="fusion-metrics",
-                                description="Objective quality metrics for image fusion (MATLAB-faithful).")
+                                description="Objective quality metrics for image fusion (MATLAB-faithful).",
+                                epilog="Compare methods from their --csv files: fusion-metrics table A.csv B.csv "
+                                       "[--format markdown|latex|csv]  (see: fusion-metrics table -h)")
     p.add_argument("images", nargs="*", metavar="IMG", help="source A, source B and fused image")
     p.add_argument("--dirs", nargs=3, metavar=("DIR_A", "DIR_B", "DIR_F"),
                    help="score every fused image in DIR_F against same-named files in DIR_A / DIR_B")
@@ -40,6 +45,10 @@ def _parser():
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["table"]:
+        from .table import main as table_main
+        return table_main(argv[1:])
     args = _parser().parse_args(argv)
     if args.list:
         print("metrics:", " ".join(METRICS))
