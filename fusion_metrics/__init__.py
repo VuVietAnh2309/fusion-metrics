@@ -24,7 +24,7 @@ import warnings as _warnings
 
 import numpy as _np
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 __author__ = "Vu Viet Anh (Vũ Việt Anh)"
 __email__ = "vietanhresearcher@gmail.com"
 
