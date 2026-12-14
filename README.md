@@ -11,7 +11,7 @@ Developed by **[Vu Viet Anh](https://vuvietanh2309.github.io/)** (Vũ Việt Anh
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24536175.svg)](https://doi.org/10.5281/zenodo.24536175)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/python-3.10–3.13-3776AB?logo=python&logoColor=white)
-![Metrics](https://img.shields.io/badge/metrics-35-8957e5)
+![Metrics](https://img.shields.io/badge/metrics-36-8957e5)
 ![Agreement with MATLAB](https://img.shields.io/badge/agreement_with_MATLAB-%E2%89%A41e--12-2ea043)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb)
 
