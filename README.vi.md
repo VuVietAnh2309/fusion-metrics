@@ -46,6 +46,11 @@ fusion-metrics table avg.csv gff.csv mymethod.csv -f latex   # bảng so sánh c
 python verify/selftest.py                                                     # tự kiểm tra, in "ALL OK"
 ```
 
+Lệnh `table` nhận mỗi phương pháp một file CSV (tên file là tên phương pháp), in mean ± std mẫu, đánh dấu ↑/↓ và in
+đậm giá trị tốt nhất; `-f markdown|latex|csv`, `--no-std` chỉ in mean. Lệnh từ chối các CSV chấm trên bộ ảnh khác
+nhau; CSV hỏng thì báo rõ file, dòng và cột của ô lỗi (ô thiếu điểm hãy ghi `nan`). Ví dụ chạy trọn từ thư mục ảnh
+đến bảng: [`examples/compare_methods.py`](examples/compare_methods.py).
+
 Các nhóm metric có sẵn: `image`, `information`, `feature`, `structural`, `perception`, `similarity`, `ivif`, `liu2012` (đủ 12 metric của Liu et al., TPAMI 2012), `all`. Danh sách đầy đủ, nguồn trích dẫn của
 từng metric và các quy ước làm thay đổi kết quả (đổi ảnh xám, kiểu dữ liệu `uint8`, `edge()`…) có trong
 [README tiếng Anh](README.md).
@@ -66,7 +71,7 @@ scores = evaluate(A, B, F)   # tensor (N, H, W) hoặc (N, 1, H, W) -> {tên: te
 
 Ở float64 (mặc định trên CPU và CUDA) kết quả khớp bản NumPy tới sai số làm tròn; float32 (bắt buộc trên GPU Mac/MPS)
 lệch khoảng 1e-5. 16 cặp ảnh 480×640, đủ 8 metric: NumPy 23.8 s, PyTorch CPU 2.4 s, GPU Mac 0.46 s.
-Đây là metric đánh giá, không phải hàm loss (không lấy đạo hàm được).
+Đây là metric đánh giá, không phải hàm loss (không lấy đạo hàm được). Mô tả đầy đủ từng hàm: [docs/API.md](docs/API.md#pytorch-fusion_metricstorch).
 
 ## Lưu ý quan trọng
 
