@@ -22,12 +22,35 @@ _ARROW_TEX = {"higher": r"$\uparrow$", "lower": r"$\downarrow$", "zero": r"$\to 
 
 
 def read_csv(path):
-    """Read a per-image CSV written by `fusion-metrics --dirs ... --csv` into evaluate_dirs() rows."""
+    """Read a per-image CSV written by `fusion-metrics --dirs ... --csv` into evaluate_dirs() rows.
+
+    Raises ValueError naming the file, line, image and column when a cell is empty or not a number
+    (write `nan` for a missing score), and when the file has no 'image' column or no rows.
+    """
     with open(path, newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    if not rows or "image" not in rows[0]:
-        raise ValueError(f"{path}: expected a CSV with an 'image' column and one column per metric")
-    return [{k: (v if k == "image" else float(v)) for k, v in r.items()} for r in rows]
+        reader = csv.DictReader(fh)
+        if not reader.fieldnames or "image" not in reader.fieldnames:
+            raise ValueError(f"{path}: expected a CSV with an 'image' column and one column per metric")
+        rows = []
+        for r in reader:
+            where = f"{path}, line {reader.line_num} (image '{r['image']}')"
+            if None in r:
+                raise ValueError(f"{where}: more fields than the header has columns")
+            row = {"image": r["image"]}
+            for k, v in r.items():
+                if k == "image":
+                    continue
+                if v is None:
+                    raise ValueError(f"{where}: no value for column '{k}'")
+                try:
+                    row[k] = float(v)
+                except ValueError:
+                    raise ValueError(f"{where}, column '{k}': {v!r} is not a number "
+                                     "(write nan for a missing score)") from None
+            rows.append(row)
+    if not rows:
+        raise ValueError(f"{path}: the CSV has a header but no rows")
+    return rows
 
 
 def compare(results, names=None):
@@ -35,9 +58,10 @@ def compare(results, names=None):
 
     rows are evaluate_dirs() dicts ({"image": stem, metric: value}). names: metrics to keep, in
     order (default: those present in every method, in the first method's column order).
-    Returns {"methods", "metrics", "n_images", "mean", "std", "best"} where mean/std are
-    {method: {metric: float}} and best is {metric: [methods]} (ties all count; empty for Q_MLI).
-    Raises ValueError when the methods were scored on different images.
+    Returns {"methods", "metrics", "n_images", "mean", "std", "best", "skipped"} where mean/std are
+    {method: {metric: float}}, best is {metric: [methods]} (ties all count; empty for Q_MLI) and
+    skipped lists the metrics left out by default because some method lacks them.
+    Raises ValueError when the methods were scored on different images or one lists an image twice.
     """
     from . import DIRECTION, METRICS
 
@@ -45,6 +69,10 @@ def compare(results, names=None):
         raise ValueError("no methods to compare")
     methods = list(results)
     images = {m: [r["image"] for r in rows] for m, rows in results.items()}
+    for m, ims in images.items():
+        dups = sorted({i for i in ims if ims.count(i) > 1})
+        if dups:
+            raise ValueError(f"'{m}' lists the same image more than once: {dups[:3]}")
     ref = methods[0]
     for m in methods[1:]:
         if sorted(images[m]) != sorted(images[ref]):
@@ -57,6 +85,8 @@ def compare(results, names=None):
         raise ValueError(f"'{ref}' has no images")
 
     common = [k for k in results[ref][0] if k != "image" and all(k in results[m][0] for m in methods)]
+    seen = [k for m in methods for k in results[m][0] if k != "image"]
+    skipped = [k for k in dict.fromkeys(seen) if k not in common] if not names else []
     names = list(names) if names else common
     missing = [n for n in names if n not in common]
     if missing:
@@ -79,7 +109,7 @@ def compare(results, names=None):
         top = min(key(v) for v in vals.values())
         best[n] = [m for m, v in vals.items() if key(v) == top]
     return {"methods": methods, "metrics": names, "n_images": len(images[ref]),
-            "mean": mean, "std": std, "best": best}
+            "mean": mean, "std": std, "best": best, "skipped": skipped}
 
 
 def compare_csv(paths, names=None):
@@ -167,6 +197,8 @@ def main(argv=None):
         summary = compare_csv(args.csvs, args.metrics)
     except (ValueError, OSError) as e:
         p.error(str(e))
+    if summary["skipped"]:
+        print(f"note: left out {', '.join(summary['skipped'])}: not in every CSV", file=sys.stderr)
     text = render(summary, args.format, args.decimals, std=not args.no_std)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:

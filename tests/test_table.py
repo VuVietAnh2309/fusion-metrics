@@ -121,3 +121,70 @@ def test_end_to_end_with_dirs_csv(tmp_path, capsys):
     capsys.readouterr()
     s = compare_csv([str(tmp_path / "m1.csv"), str(tmp_path / "m2.csv")])
     assert s["methods"] == ["m1", "m2"] and s["metrics"] == ["Q_En", "SF"] and s["n_images"] == 2
+
+
+# ---- malformed CSVs: the error names the file, the line, the image and the column (#43)
+def _text(path, text):
+    path.write_text(text)
+    return str(path)
+
+
+@pytest.mark.parametrize("cell", ["", "abc"])
+def test_cli_table_bad_cell_names_file_line_and_column(tmp_path, capsys, cell):
+    a = _text(tmp_path / "a.csv", "image,Q_En,Q_MI\ni1,1,2\ni2,2,3\n")
+    b = _text(tmp_path / "b.csv", f"image,Q_En,Q_MI\ni1,1,2\ni2,2,{cell}\n")
+    with pytest.raises(SystemExit):
+        cli.main(["table", a, b])
+    err = capsys.readouterr().err
+    assert "b.csv, line 3 (image 'i2'), column 'Q_MI'" in err and "write nan" in err
+
+
+def test_nan_cell_is_read_as_nan(tmp_path):
+    rows = fm.table.read_csv(_text(tmp_path / "n.csv", "image,Q_En\ni1,nan\ni2,2\n"))
+    assert np.isnan(rows[0]["Q_En"]) and rows[1]["Q_En"] == 2.0
+
+
+def test_cli_table_short_and_long_rows(tmp_path, capsys):
+    short = _text(tmp_path / "s.csv", "image,Q_En,Q_MI\ni1,1\n")
+    long_ = _text(tmp_path / "l.csv", "image,Q_En\ni1,1,9\n")
+    for path, msg in ((short, "no value for column 'Q_MI'"), (long_, "more fields than the header")):
+        with pytest.raises(SystemExit):
+            cli.main(["table", path])
+        assert msg in capsys.readouterr().err
+
+
+def test_cli_table_header_only_and_no_image_column(tmp_path, capsys):
+    head = _text(tmp_path / "h.csv", "image,Q_En\n")
+    noim = _text(tmp_path / "n.csv", "img,Q_En\ni1,1\n")
+    for path, msg in ((head, "header but no rows"), (noim, "expected a CSV with an 'image' column")):
+        with pytest.raises(SystemExit):
+            cli.main(["table", path])
+        assert msg in capsys.readouterr().err
+
+
+def test_cli_table_duplicate_image_is_named(tmp_path, capsys):
+    a = _text(tmp_path / "a.csv", "image,Q_En\ni1,1\ni2,2\n")
+    d = _text(tmp_path / "d.csv", "image,Q_En\ni1,1\ni1,2\n")
+    with pytest.raises(SystemExit):
+        cli.main(["table", a, d])
+    assert "'d' lists the same image more than once: ['i1']" in capsys.readouterr().err
+
+
+def test_cli_table_notes_columns_left_out(tmp_path, capsys):
+    a = _text(tmp_path / "a.csv", "image,Q_En,Q_MI\ni1,1,2\ni2,2,3\n")
+    b = _text(tmp_path / "b.csv", "image,Q_En\ni1,1.5\ni2,2.5\n")
+    assert cli.main(["table", a, b]) == 0
+    out, err = capsys.readouterr()
+    assert "Q_En" in out and "Q_MI" not in out
+    assert "note: left out Q_MI: not in every CSV" in err
+    # naming the metrics explicitly: nothing is left out silently, and a missing one is an error
+    assert compare_csv([a, b], ["Q_En"])["skipped"] == []
+    with pytest.raises(ValueError, match="not in every result set: Q_MI"):
+        compare_csv([a, b], ["Q_MI"])
+
+
+def test_same_images_in_another_order_are_accepted(tmp_path):
+    a = _text(tmp_path / "a.csv", "image,Q_En\ni1,1\ni2,2\n")
+    b = _text(tmp_path / "b.csv", "image,Q_En\ni2,4\ni1,3\n")
+    s = compare_csv([a, b])
+    assert s["n_images"] == 2 and s["mean"]["b"]["Q_En"] == 3.5 and s["best"]["Q_En"] == ["b"]
