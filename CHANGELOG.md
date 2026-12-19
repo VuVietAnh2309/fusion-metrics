@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-12-20
+
 ### Fixed
 
 - `fusion-metrics table` / `fm.table.read_csv()`: an empty or non-numeric cell now names the file, the line, the
@@ -180,7 +182,8 @@ No changes to the metric code: every value is identical to 1.4.0.
 - `fusion-metrics` command-line tool (single image or whole folders → CSV/JSON).
 - Self-test against Octave reference values; CI on Python 3.10–3.13; PyPI release via Trusted Publishing.
 
-[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/VuVietAnh2309/fusion-metrics/compare/v1.4.1...v1.4.2
