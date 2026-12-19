@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `fusion-metrics table` / `fm.table.read_csv()`: an empty or non-numeric cell now names the file, the line, the
+  image and the column (`b.csv, line 3 (image 'i2'), column 'Q_MI': '' is not a number`) instead of
+  `could not convert string to float: ''`; a row with too few fields no longer crashes with a `TypeError`. A CSV with
+  a header but no rows, and a CSV that lists an image twice, get their own message. When the CSVs do not share every
+  metric column, the CLI notes on stderr which columns it left out, and `compare()` returns them as `skipped`
+  (#43). New tests in `tests/test_table.py`. No metric values changed.
+
 ## [1.6.0] — 2026-12-09
 
 ### Added
