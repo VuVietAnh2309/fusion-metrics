@@ -14,6 +14,16 @@ All notable changes to this project are documented here. The format follows
   metric column, the CLI notes on stderr which columns it left out, and `compare()` returns them as `skipped`
   (#43). New tests in `tests/test_table.py`. No metric values changed.
 
+### Documentation
+
+- `docs/API.md`: new sections for `fusion_metrics.torch` (inputs, dtype, every function, an example on a batch
+  computed by `docs/make_api.py`, which now needs PyTorch) and `table.read_csv`; `compare()`'s `skipped`.
+- New `examples/compare_methods.py`: from image folders to a comparison table (`evaluate_dirs` → CSV →
+  `table.compare_csv` → `render`), or a table from existing CSVs; tested in `tests/test_table.py`.
+- README: what `table` does with malformed CSVs, the new example, a repository layout with `tests/` and `docs/`,
+  and the 35-metric timing marked as measured before `WLC`. README.vi.md and README.zh.md describe `table` and link
+  the PyTorch API section.
+
 ## [1.6.0] — 2026-12-09
 
 ### Added

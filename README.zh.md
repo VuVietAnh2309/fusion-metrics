@@ -33,6 +33,10 @@ fusion-metrics table avg.csv gff.csv results.csv -f latex   # 多方法对比表
 fusion-metrics --list          # 查看全部指标和预设
 ```
 
+`table` 命令为每个方法读取一个 CSV（文件名即方法名），输出均值 ± 样本标准差、↑/↓ 方向并加粗最优值；
+`-f markdown|latex|csv`，`--no-std` 只输出均值。若各 CSV 的图像不一致会直接拒绝；CSV 格式有误时会指出文件、行号与列名
+（缺失的分数请写 `nan`）。从图像文件夹到对比表的完整示例：[`examples/compare_methods.py`](examples/compare_methods.py)。
+
 Python：
 
 ```python
@@ -73,7 +77,7 @@ scores = evaluate(A, B, F)   # (N, H, W) 或 (N, 1, H, W) 张量 -> {指标名: 
 
 float64（CPU 与 CUDA 上的默认精度）下与 NumPy 版本的结果一致（仅有舍入误差）；float32（Apple MPS 只支持 float32）误差约 1e-5。
 16 对 480×640 图像、全部 8 个指标：NumPy 23.8 秒，PyTorch CPU 2.4 秒，Mac GPU 0.46 秒。
-这些函数用于评估，不可作为损失函数（直方图等操作不可微）。
+这些函数用于评估，不可作为损失函数（直方图等操作不可微）。各函数说明见 [docs/API.md](docs/API.md#pytorch-fusion_metricstorch)。
 
 ## 常见问题：为什么我的数值对不上？
 
