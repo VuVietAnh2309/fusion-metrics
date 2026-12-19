@@ -188,3 +188,14 @@ def test_same_images_in_another_order_are_accepted(tmp_path):
     b = _text(tmp_path / "b.csv", "image,Q_En\ni2,4\ni1,3\n")
     s = compare_csv([a, b])
     assert s["n_images"] == 2 and s["mean"]["b"]["Q_En"] == 3.5 and s["best"]["Q_En"] == ["b"]
+
+
+def test_example_compare_methods_runs():
+    """examples/compare_methods.py, demo mode: folders -> evaluate_dirs -> CSVs -> table."""
+    import os
+    import subprocess
+    import sys
+    script = os.path.join(os.path.dirname(__file__), os.pardir, "examples", "compare_methods.py")
+    out = subprocess.run([sys.executable, script], capture_output=True, text=True, check=True).stdout
+    assert out.startswith("| Method | Q_En ↑ | Q_MI ↑ | Q_ABF ↑ | VIF_Sheikh ↑ |")
+    assert "Mean ± sample std over 4 images" in out and "best Q_ABF:" in out

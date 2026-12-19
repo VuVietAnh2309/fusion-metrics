@@ -99,6 +99,47 @@ def example_images():
     return a, b, f
 
 
+def torch_section(A, B, F, vals):
+    """docs for fusion_metrics.torch; values computed on a batch of the example images."""
+    try:
+        import torch
+        from fusion_metrics import torch as fmt
+    except ImportError:
+        raise SystemExit("docs/make_api.py needs PyTorch for the fusion_metrics.torch section: "
+                         'pip install "fusion-metrics[torch]"')
+    batch = [torch.from_numpy(np.stack([x, x])) for x in (A, B, F)]   # the same triple twice: N = 2
+    scores = fmt.evaluate(*batch)
+    worst = max(abs(float(scores[n][0]) - vals[n]) / max(abs(vals[n]), 1e-12) for n in fmt.IVIF)
+    sig = {n: "(A, B, F" if n in ("Q_MI", "Q_SCD", "VIF_Sheikh", "Q_ABF", "MS_SSIM") else "(F" for n in fmt.IVIF}
+    return ["## PyTorch: `fusion_metrics.torch`", "",
+            "Batched versions of the eight metrics of the `ivif` preset, for validation loops. Optional: "
+            '`pip install "fusion-metrics[torch]"`; the rest of the package does not import PyTorch.', "",
+            "- Inputs: tensors of shape `(N, H, W)` or `(N, 1, H, W)` (a single `(H, W)` image counts as `N = 1`), "
+            "grey levels 0..255, on any device (CPU, CUDA, MPS).",
+            "- Each function returns a tensor of shape `(N,)`: one value per image triple, the same quantity as the "
+            "NumPy function of the same name.",
+            "- `dtype=None` computes in float64 (float32 on MPS, which has no float64). In float64 the values match "
+            "the NumPy port to round-off; float32 agrees to about 1e-5.",
+            "- Evaluation, not losses: everything runs under `torch.no_grad()`.", "",
+            "### `evaluate(A, B, F, names=None, dtype=None) -> dict[str, Tensor]`", "",
+            "`names`: a list of the names below, or `None` / `\"ivif\"` for all eight. Other names raise `KeyError`.", "",
+            "```python",
+            ">>> import torch",
+            ">>> from fusion_metrics.torch import evaluate",
+            ">>> At, Bt, Ft = (torch.from_numpy(np.stack([x, x])) for x in (A, B, F))   # N = 2",
+            ">>> s = evaluate(At, Bt, Ft)",
+            '>>> s["Q_ABF"]',
+            f"tensor([{float(scores['Q_ABF'][0]):.4f}, {float(scores['Q_ABF'][1]):.4f}], dtype=torch.float64)",
+            "```", "",
+            f"On these images the largest relative difference from `fm.evaluate(A, B, F)` over the eight metrics "
+            f"is {worst:.1e}.", "",
+            "### Functions", "",
+            ", ".join(f"`{n}{sig[n]}, dtype=None)`" if n != "Q_MI" else "`Q_MI(A, B, F, uint8_input=None, dtype=None)`"
+                      for n in fmt.IVIF) + ". "
+            "`Q_MI` follows the dtype rule of `fm.Q_MI` (MATLAB's saturating `uint8` arithmetic): pass the original "
+            "`uint8` tensors for 8-bit images, or set `uint8_input`.", ""]
+
+
 def main():
     A, B, F = example_images()
     vals = fm.evaluate(A, B, F)
@@ -154,8 +195,14 @@ def main():
            "(method = file name). `compare` gives mean, sample std and the best method(s) per metric by `DIRECTION` "
            "(ties all count, none for `Q_MLI`) and raises `ValueError` when the methods were scored on different "
            "images. `render` returns a `\"markdown\"` table, a `\"latex\"` booktabs tabular or `\"csv\"` text, "
-           "best value in bold.", "",
-           "## Metrics", ""]
+           "best value in bold. `compare` also returns `skipped`: the metrics left out by default because some "
+           "method lacks them (the CLI prints them on stderr).", "",
+           "### `table.read_csv(path) -> list[dict]`", "",
+           "Read one `--csv` file back into `evaluate_dirs()` rows. `nan` cells are read as NaN; an empty or "
+           "non-numeric cell, a row with too few or too many fields, a file with no `image` column and a file with "
+           "no rows raise `ValueError` naming the file, the line, the image and the column.", ""]
+    out += torch_section(A, B, F, vals)
+    out += ["## Metrics", ""]
     for name, (fn, src) in fm.METRICS.items():
         what, rng_, ref = INFO[name]
         sig = "(A, B, F)" if src else "(F)"

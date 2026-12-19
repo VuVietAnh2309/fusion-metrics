@@ -65,7 +65,39 @@ Image readers and MATLAB's exact `rgb2gray` (coefficients 0.298936, 0.587043, 0.
 
 ### `table.compare(results, names=None) -> dict` · `table.render(summary, fmt, decimals=4, std=True)`
 
-`results` is `{method: evaluate_dirs() rows}`; `table.compare_csv(paths)` reads the `--csv` files instead (method = file name). `compare` gives mean, sample std and the best method(s) per metric by `DIRECTION` (ties all count, none for `Q_MLI`) and raises `ValueError` when the methods were scored on different images. `render` returns a `"markdown"` table, a `"latex"` booktabs tabular or `"csv"` text, best value in bold.
+`results` is `{method: evaluate_dirs() rows}`; `table.compare_csv(paths)` reads the `--csv` files instead (method = file name). `compare` gives mean, sample std and the best method(s) per metric by `DIRECTION` (ties all count, none for `Q_MLI`) and raises `ValueError` when the methods were scored on different images. `render` returns a `"markdown"` table, a `"latex"` booktabs tabular or `"csv"` text, best value in bold. `compare` also returns `skipped`: the metrics left out by default because some method lacks them (the CLI prints them on stderr).
+
+### `table.read_csv(path) -> list[dict]`
+
+Read one `--csv` file back into `evaluate_dirs()` rows. `nan` cells are read as NaN; an empty or non-numeric cell, a row with too few or too many fields, a file with no `image` column and a file with no rows raise `ValueError` naming the file, the line, the image and the column.
+
+## PyTorch: `fusion_metrics.torch`
+
+Batched versions of the eight metrics of the `ivif` preset, for validation loops. Optional: `pip install "fusion-metrics[torch]"`; the rest of the package does not import PyTorch.
+
+- Inputs: tensors of shape `(N, H, W)` or `(N, 1, H, W)` (a single `(H, W)` image counts as `N = 1`), grey levels 0..255, on any device (CPU, CUDA, MPS).
+- Each function returns a tensor of shape `(N,)`: one value per image triple, the same quantity as the NumPy function of the same name.
+- `dtype=None` computes in float64 (float32 on MPS, which has no float64). In float64 the values match the NumPy port to round-off; float32 agrees to about 1e-5.
+- Evaluation, not losses: everything runs under `torch.no_grad()`.
+
+### `evaluate(A, B, F, names=None, dtype=None) -> dict[str, Tensor]`
+
+`names`: a list of the names below, or `None` / `"ivif"` for all eight. Other names raise `KeyError`.
+
+```python
+>>> import torch
+>>> from fusion_metrics.torch import evaluate
+>>> At, Bt, Ft = (torch.from_numpy(np.stack([x, x])) for x in (A, B, F))   # N = 2
+>>> s = evaluate(At, Bt, Ft)
+>>> s["Q_ABF"]
+tensor([0.3107, 0.3107], dtype=torch.float64)
+```
+
+On these images the largest relative difference from `fm.evaluate(A, B, F)` over the eight metrics is 2.5e-14.
+
+### Functions
+
+`Q_En(F, dtype=None)`, `Q_CI(F, dtype=None)`, `SF(F, dtype=None)`, `Q_MI(A, B, F, uint8_input=None, dtype=None)`, `Q_SCD(A, B, F, dtype=None)`, `VIF_Sheikh(A, B, F, dtype=None)`, `Q_ABF(A, B, F, dtype=None)`, `MS_SSIM(A, B, F, dtype=None)`. `Q_MI` follows the dtype rule of `fm.Q_MI` (MATLAB's saturating `uint8` arithmetic): pass the original `uint8` tensors for 8-bit images, or set `uint8_input`.
 
 ## Metrics
 
