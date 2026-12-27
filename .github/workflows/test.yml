@@ -26,16 +26,22 @@ jobs:
         run: fusion-metrics --list
 
   torch:
-    # the optional fusion_metrics.torch module against the NumPy port (CPU wheels keep the job small)
+    # the optional fusion_metrics.torch module against the NumPy port (CPU wheels keep the job small);
+    # installed through the [torch] extra on every supported Python, so the extra itself is checked too
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Install
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install . pytest
+          pip install ".[torch]" pytest
+          python -c "import torch, fusion_metrics.torch; print('torch', torch.__version__)"
       - name: PyTorch agreement tests
         run: pytest -q tests/test_torch.py
