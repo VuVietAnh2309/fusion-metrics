@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
   self-test takes under a minute, not ~20 s; the CLI's `--metrics`; the roadmap counts 36 ported metrics
   (`matlab/` and `matlab_added/`); the BibTeX entry gives version 1.6.1 like `CITATION.cff` (CONTRIBUTING.md: bump it
   with each release); the `examples/compare_methods.py` link also works on PyPI. No metric values changed.
+- `examples/quickstart.ipynb`: the stored outputs come from 1.6.1 (they were from 1.4.0), so the comparison table
+  shows all 36 metrics including `WLC`; the other 35 values are unchanged. The ↑/↓ arrows come from `fm.DIRECTION`,
+  a note explains `WLC`, and the install cell asks for `fusion-metrics>=1.5`.
 
 ## [1.6.1] — 2026-12-20
 
