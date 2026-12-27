@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- README: the self-test's largest relative error is 2.1e-12 (`Q_H`, not 1.7e-12), and the four ill-conditioned checks
+  with a looser tolerance (`RELAXED` in `verify/selftest.py`: `Q_CB` on three cases, `Q_VIFF` on one) are named; the
+  self-test takes under a minute, not ~20 s; the CLI's `--metrics`; the roadmap counts 36 ported metrics
+  (`matlab/` and `matlab_added/`); the BibTeX entry gives version 1.6.1 like `CITATION.cff` (CONTRIBUTING.md: bump it
+  with each release); the `examples/compare_methods.py` link also works on PyPI. No metric values changed.
+
 ## [1.6.1] — 2026-12-20
 
 ### Fixed
