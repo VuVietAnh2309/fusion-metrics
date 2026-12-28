@@ -61,7 +61,8 @@ list the `.m` files in `matlab/` that still need a Python port. Comment on one b
 ## Releases (maintainer)
 
 Bump `version` in `pyproject.toml`, `__version__` in `fusion_metrics/__init__.py` and `version`/`date-released` in
-`CITATION.cff`, move *Unreleased* in `CHANGELOG.md` under the new version, then publish a GitHub Release `vX.Y.Z`.
+`CITATION.cff` (and `version` in the README's BibTeX entry), move *Unreleased* in `CHANGELOG.md` under the new
+version, then publish a GitHub Release `vX.Y.Z`.
 PyPI (Trusted Publishing) and Zenodo (DOI) update automatically.
 
 ## Code of conduct

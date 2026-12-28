@@ -166,9 +166,10 @@ fusion-metrics table avg.csv gff.csv mymethod.csv -f latex -o table.tex --metric
 `-f csv` keeps full precision, `--no-std` prints means only. A malformed CSV is refused with the file, line and
 column of the bad cell (write `nan` for a missing score); metric columns that are not in every file are left out, with
 a note on stderr. From Python: `fm.table.compare({method: rows})` and `fm.table.render(summary, "latex")`;
-[`examples/compare_methods.py`](examples/compare_methods.py) runs the whole path, from folders to table.
+[`examples/compare_methods.py`](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/examples/compare_methods.py) runs the whole path, from folders to table.
 
-Add `--json` for machine-readable output, or `--reader cv` to use the OpenCV gray conversion instead of MATLAB's.
+Use `--metrics Q_ABF Q_MI` instead of `--preset` to score chosen metrics (the default is `all`). Add `--json` for
+machine-readable output, or `--reader cv` to use the OpenCV gray conversion instead of MATLAB's.
 From Python, `fm.evaluate_dirs("data/MRI", "data/PET", "results/MyMethod", "all", jobs=4)` returns the same
 per-image rows.
 
@@ -233,7 +234,7 @@ scores["Q_ABF"].mean()
 ## ✅ Verification
 
 ```bash
-python verify/selftest.py        # ~20 s, prints "ALL OK"; no MATLAB/Octave needed
+python verify/selftest.py        # under a minute, prints "ALL OK"; no MATLAB/Octave needed
 ```
 
 The self-test scores 7 seeded synthetic cases chosen to hit every code path — structured, noise, saturated 0/255,
@@ -241,8 +242,11 @@ low range [0, 40], {0, 1} images, odd size 255×257, and 512×512 — and compar
 the original `.m` files in GNU Octave:
 
 - **All checks agree** — the 36 metrics (the experimental `WLC` against its own reference, `matlab_added/WLC.m`, with the infrared source as `A` and as `B`; `Q_FMI` on stored edge maps), plus `Q_UIQI` and `Q_CE` on
-  `float64` and [0, 1] inputs — with relative error ≤ 1.7e-12 (most ≈ 1e-15), and `edge_sobel` reproduces the stored
-  edge maps pixel for pixel.
+  `float64` and [0, 1] inputs — with relative error ≤ 2.1e-12 (most ≈ 1e-15; the largest, `Q_H`, varies slightly with
+  the NumPy/SciPy build), and `edge_sobel` reproduces the stored edge maps pixel for pixel.
+- **Four ill-conditioned checks use a looser tolerance**, each justified in `RELAXED` in `verify/selftest.py`: `Q_CB`
+  on the saturated, low-range and {0, 1} cases (FFT round-off, see below) and `Q_VIFF` on the saturated case (its local
+  variances there are round-off at the `.m` file's 1e-10 thresholds; on real images `Q_VIFF` agrees to 1e-14).
 
 A cross-check on 194 real PET/SPECT–MRI cases from the public Harvard Whole Brain Atlas gave the same picture: every
 metric within 7e-12 of the `.m` files on identical pixel arrays (`Q_H` within 7e-9), with the two documented
@@ -301,7 +305,8 @@ fusion-metrics/
 
 ## 🧭 Roadmap
 
-Every reference `.m` file in `matlab/` is ported (35 metrics, roadmap issues #1–#15 closed). Next:
+Every reference `.m` file in `matlab/` and `matlab_added/` is ported: 36 metrics, including the experimental `WLC`
+(roadmap issues #1–#15 closed). Next:
 
 - new metrics are welcome as long as a reference implementation exists — a port is accepted once it passes the
   self-test against its `.m` file (see [CONTRIBUTING.md](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/CONTRIBUTING.md)).
@@ -316,7 +321,7 @@ If `fusion-metrics` helps your work, please cite it (GitHub's **“Cite this rep
   author  = {Vu, Viet Anh},
   title   = {fusion-metrics: MATLAB-faithful objective quality metrics for image fusion},
   year    = {2026},
-  version = {1.0.1},
+  version = {1.6.1},
   doi     = {10.5281/zenodo.24536175},
   url     = {https://github.com/VuVietAnh2309/fusion-metrics}
 }

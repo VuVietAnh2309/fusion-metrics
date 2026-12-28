@@ -183,6 +183,41 @@ def test_cli_table_notes_columns_left_out(tmp_path, capsys):
         compare_csv([a, b], ["Q_MI"])
 
 
+def _one_column_missing(tmp_path):
+    a = _text(tmp_path / "a.csv", "image,Q_En,Q_MI\ni1,1,2\ni2,2,3\n")
+    b = _text(tmp_path / "b.csv", "image,Q_En\ni1,1.5\ni2,2.5\n")
+    return a, b
+
+
+def test_cli_table_csv_format_keeps_the_note_off_stdout(tmp_path, capsys):
+    """`--format csv` prints parseable CSV on stdout; the note about a left-out column goes to stderr."""
+    a, b = _one_column_missing(tmp_path)
+    assert cli.main(["table", a, b, "--format", "csv"]) == 0
+    out, err = capsys.readouterr()
+    rows = list(csv.reader(out.splitlines()))
+    assert rows[0] == ["method", "Q_En", "Q_En_std"]
+    assert [r[0] for r in rows[1:]] == ["a", "b"]
+    assert float(rows[1][1]) == 1.5 and float(rows[2][1]) == 2.0
+    assert float(rows[1][2]) == pytest.approx(np.std([1, 2], ddof=1))
+    assert err.strip() == "note: left out Q_MI: not in every CSV"
+    assert cli.main(["table", a, b, "-f", "csv", "--no-std"]) == 0
+    assert capsys.readouterr().out == "method,Q_En\na,1.5\nb,2.0\n"
+
+
+def test_cli_table_latex_file_gets_the_table_and_stderr_the_note(tmp_path, capsys):
+    """`--format latex --output FILE`: nothing on stdout, the note on stderr and not in the .tex."""
+    a, b = _one_column_missing(tmp_path)
+    tex = tmp_path / "t.tex"
+    assert cli.main(["table", a, b, "--format", "latex", "--output", str(tex)]) == 0
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err.strip() == "note: left out Q_MI: not in every CSV"
+    text = tex.read_text(encoding="utf-8")
+    assert r"a & 1.5000 $\pm$ 0.7071 \\" in text
+    assert r"b & \textbf{2.0000 $\pm$ 0.7071} \\" in text
+    assert "note" not in text and "MI" not in text
+
+
 def test_same_images_in_another_order_are_accepted(tmp_path):
     a = _text(tmp_path / "a.csv", "image,Q_En\ni1,1\ni2,2\n")
     b = _text(tmp_path / "b.csv", "image,Q_En\ni2,4\ni1,3\n")
