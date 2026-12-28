@@ -15,7 +15,7 @@ Developed by **[Vu Viet Anh](https://vuvietanh2309.github.io/)** (Vũ Việt Anh
 ![Agreement with MATLAB](https://img.shields.io/badge/agreement_with_MATLAB-%E2%89%A41e--12-2ea043)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb)
 
-[Quick start](#-quick-start) · [Try it in Colab](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb) · [Metrics](#-metrics) · [API docs](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/API.md) · [CLI](#-command-line) · [Verification](#-verification) · [Citation](#-citation) · [Tiếng Việt](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.vi.md) · [中文](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.zh.md)
+[Quick start](#-quick-start) · [Try it in Colab](https://colab.research.google.com/github/VuVietAnh2309/fusion-metrics/blob/main/examples/quickstart.ipynb) · [Metrics](#-metrics) · [API docs](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/API.md) · [FAQ](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/docs/FAQ.md) · [CLI](#-command-line) · [Verification](#-verification) · [Citation](#-citation) · [Tiếng Việt](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.vi.md) · [中文](https://github.com/VuVietAnh2309/fusion-metrics/blob/main/README.zh.md)
 
 </div>
 

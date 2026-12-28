@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- New `docs/FAQ.md`: installing and scoring one triple, which metrics to report for infrared–visible fusion (the
+  `ivif` preset), why numbers differ from a paper or MATLAB (bits vs nats, gray conversion, scale), why `Q_ABF` can
+  be tiny (`ScaleMismatchWarning`), which metrics are lower-is-better (`fm.DIRECTION`), and why MATLAB is not
+  needed. Linked from the README's navigation bar.
+
 ## [1.6.1] — 2026-12-20
 
 ### Fixed
