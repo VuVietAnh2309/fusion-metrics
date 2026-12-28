@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Colour images and images of different shapes are refused with a clear `ValueError` (#53, #54). Every metric
+  function and `evaluate()` name the input and its shape: `Q_ABF: A, B and F must have the same shape, got A (64, 64),
+  B (64, 64), F (64, 72)`, or, for an `(H, W, 3)` / `(H, W, 4)` array, `F has shape (64, 64, 3), which looks like a
+  colour (RGB/RGBA) image; the metrics expect a 2-D grayscale image`, pointing to `fm.read_gray()` and
+  `fm.rgb2gray()`. Before, these inputs ended in raw NumPy / SciPy errors (`operands could not be broadcast
+  together`, `convolve2d inputs must both be 2-D arrays`), and with three colour inputs 14 metrics (`Q_En`, `Q_MI`,
+  `Q_CC`, …) returned a number that is not the grayscale metric. Only the images a metric uses are checked (`F` for
+  no-reference metrics, the infrared source and `F` for `WLC`). The checks read shapes only, so valid inputs give
+  bit-identical values; new `tests/test_input_checks.py`, and `docs/API.md` states the rule. No metric values changed.
+
 ### Documentation
 
 - README: the self-test's largest relative error is 2.1e-12 (`Q_H`, not 1.7e-12), and the four ill-conditioned checks

@@ -5,6 +5,7 @@
 ## Conventions
 
 - `A`, `B`: source images; `F`: fused image. 2-D grayscale arrays, `uint8` or `float64` in [0, 255].
+- A colour array (`(H, W, 3)` or `(H, W, 4)`) or images of different shapes raise `ValueError` naming the shapes. Only the images a metric uses are checked: `F` for no-reference metrics, the infrared source and `F` for `WLC`.
 - Every metric returns a Python `float`.
 - Read files with `fm.read_gray(path)` (MATLAB `imread` + `rgb2gray`) to reproduce MATLAB values; `fm.read_gray_cv(path)` uses OpenCV's gray conversion instead.
 

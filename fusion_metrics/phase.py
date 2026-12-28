@@ -5,6 +5,7 @@ with myphasecong3 (after P. Kovesi's phasecong3) and its lowpassfilter, as in th
 """
 import numpy as np
 
+from ._checks import full_reference
 from ._matlab import as_double, filter2_same, fspecial_gaussian
 
 
@@ -132,6 +133,7 @@ def _correlation_coefficient(im1, im2, im_max, imf, mask1, mask2, mask3):
     return float(np.sum(result) / np.sum(mask3))
 
 
+@full_reference
 def Q_P(A, B, F):
     """Zhao et al.'s phase-congruency metric (Q_P.m / Q_Zhao): product of the masked correlation
     scores of phase congruency and of the maximum and minimum moments, feature threshold 0.1."""

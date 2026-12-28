@@ -8,6 +8,7 @@ Inputs follow the MATLAB files: grayscale images, uint8 or double with values in
 """
 import numpy as np
 
+from ._checks import full_reference, no_reference
 from ._matlab import EPS, as_double, imfilter_conv_replicate, imhist, joint_hist, mround
 
 
@@ -20,11 +21,13 @@ def _unit_range(F, name):
     raise ValueError(f"{name}: input image must have values in either [0,1] or [0,255].")
 
 
+@no_reference
 def Q_MLI(F):
     """Mean luminance intensity on [0, 1] (Q_MLI.m)."""
     return float(np.mean(_unit_range(F, "Q_MLI")))
 
 
+@no_reference
 def Q_AG(F):
     """Average gradient on the [0, 1] scale (Q_AG.m: imgradientxy 'intermediate')."""
     I = _unit_range(F, "Q_AG")
@@ -35,6 +38,7 @@ def Q_AG(F):
     return float(np.sum(np.sqrt(Gx * Gx + Gy * Gy)) / Gx.size)
 
 
+@no_reference
 def Q_En(F):
     """Shannon entropy in bits (Q_En.m: MATLAB entropy(), i.e. im2uint8 + 256-bin imhist)."""
     I = _unit_range(F, "Q_En")
@@ -44,12 +48,14 @@ def Q_En(F):
     return float(-np.sum(p * np.log2(p)))
 
 
+@no_reference
 def Q_CI(F):
     """Contrast index = population standard deviation on the [0, 1] scale (Q_CI.m: std(F(:), 1))."""
     I = _unit_range(F, "Q_CI")
     return float(np.std(I.ravel(), ddof=0))
 
 
+@no_reference
 def Q_EI(F):
     """Edge intensity sqrt(sum(Sx^2 + Sy^2)) / (M*N) with Sobel kernels (Q_EI.m:
     imfilter(..., 'replicate', 'same', 'conv'), on the input scale)."""
@@ -74,6 +80,7 @@ def _sf_components(im):
     return RF, CF, MDF, SDF
 
 
+@no_reference
 def SF(F):
     """Four-directional spatial frequency of F: the SFf term inside Q_SF.m (Zheng et al. 2007)."""
     RF, CF, MDF, SDF = _sf_components(F)
@@ -95,6 +102,7 @@ def _sf_reference(im1, im2):
     return float(np.sqrt(RFr + CFr + MDFr + SDFr))
 
 
+@full_reference
 def Q_SF(A, B, F):
     """Ratio of spatial-frequency error rSFe = (SF_F - SF_R) / SF_R (Q_SF.m)."""
     SFf = SF(F)
@@ -103,6 +111,7 @@ def Q_SF(A, B, F):
 
 
 # ---------------------------------------------------------------- reference-based
+@full_reference
 def Q_PSNR(A, B, F):
     """Mean of psnr(F, A, 255) and psnr(F, B, 255) (Q_PSNR.m)."""
     f = as_double(F)
@@ -119,6 +128,7 @@ def _corr(x, y):
     return np.sum(xc * yc) / np.sqrt(np.sum(xc * xc) * np.sum(yc * yc))
 
 
+@full_reference
 def Q_CC(A, B, F):
     """Mean correlation coefficient (r_AF + r_BF) / 2 (Q_CC.m, corrcoef)."""
     return float((_corr(A, F) + _corr(B, F)) / 2)
@@ -131,6 +141,7 @@ def _cc_eps(X, Y):
     return 0.0 if den < EPS else float(np.sum(Xc * Yc) / den)
 
 
+@full_reference
 def Q_SCD(A, B, F):
     """Sum of the correlations of differences (Q_SCD.m): corr(F-B, A) + corr(F-A, B)."""
     A, B, F = as_double(A), as_double(B), as_double(F)
@@ -156,6 +167,7 @@ def _H(counts):
     return float(np.sum(-p * np.log2(p)))
 
 
+@full_reference
 def Q_MI(A, B, F, grey_level=256, uint8_input=None):
     """MI(A,F) + MI(B,F) in bits (Q_MI.m).
 

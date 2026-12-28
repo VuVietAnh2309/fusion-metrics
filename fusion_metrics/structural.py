@@ -11,6 +11,7 @@ Q_H.m      local-entropy weighted SSIM of Hossny-type (7x7 windows); lower = bet
 """
 import numpy as np
 
+from ._checks import full_reference
 from ._matlab import as_double, filter2_same, filter2_valid, fspecial_gaussian, mround, mtimes_elem
 
 
@@ -67,6 +68,7 @@ def _ssim_index(img1, img2):
     return float(np.mean(_ssim_index_map(img1, img2)[0]))
 
 
+@full_reference
 def MS_SSIM(A, B, F):
     """Mean SSIM (ssim_index(A,F) + ssim_index(B,F)) / 2 (MS_SSIM.m). Despite its name this is
     single-scale SSIM averaged over the two sources, exactly as in the reference file."""
@@ -104,6 +106,7 @@ def _uiqi(img1, img2, block_size=8):
     return float(np.mean(quality_map))
 
 
+@full_reference
 def Q_UIQI(A, B, F):
     """Mean universal image quality index (UIQI(A,F) + UIQI(B,F)) / 2 (Q_UIQI.m).
 
@@ -126,6 +129,7 @@ def _lambda(s1, s2):
     return s1 / (s1 + s2), s1, s2
 
 
+@full_reference
 def Q_S(A, B, F, sw=1):
     """Piella's metric (Q_S.m = metricPeilla(img1, img2, fuse, sw)).
     sw=1: Q_S, sw=2: weighted Q_W, sw=3: edge-dependent Q_E (alpha = 1)."""
@@ -151,17 +155,20 @@ def Q_S(A, B, F, sw=1):
     return Qw if sw == 2 else Qw * Qw ** 1          # Qe = Qw * Qw^alpha, alpha = 1
 
 
+@full_reference
 def Q_Sw(A, B, F):
     """Weighted fusion quality index Q_W of Piella (Q_S.m with sw = 2)."""
     return Q_S(A, B, F, sw=2)
 
 
+@full_reference
 def Q_Se(A, B, F):
     """Edge-dependent fusion quality index Q_E of Piella (Q_S.m with sw = 3, alpha = 1)."""
     return Q_S(A, B, F, sw=3)
 
 
 # ---------------------------------------------------------------- Q_Y.m (Yang et al. 2008)
+@full_reference
 def Q_Y(A, B, F):
     """Yang et al.'s SSIM-based fusion metric (Q_Y.m)."""
     im1, im2, fim = as_double(A), as_double(B), as_double(F)
@@ -176,6 +183,7 @@ def Q_Y(A, B, F):
 
 
 # ---------------------------------------------------------------- Q_C.m (Cvejic et al. 2005)
+@full_reference
 def Q_C(A, B, F):
     """Cvejic et al.'s metric (Q_C.m): SSIM maps weighted by the local covariances sigma_XF,
     sigma_YF, with the weighted value forced to 0 / 1 where the weight leaves [0, 1]."""
@@ -218,6 +226,7 @@ def _local_entropy_u8(img, w=7):
     return E.reshape(lvl.shape[0] - w + 1, lvl.shape[1] - w + 1)
 
 
+@full_reference
 def Q_H(A, B, F):
     """Local-entropy weighted SSIM metric of Q_H.m (7x7 windows; returns mean(1 - E)).
 

@@ -9,6 +9,7 @@ in [0, 255]). No-reference metrics take only F.
 Read images with `read_gray` (= MATLAB imread + rgb2gray) to get exactly the numbers the
 MATLAB reference implementations produce.
 """
+from ._checks import check_images as _check_images
 from ._matlab import read_gray, read_gray_cv, rgb2gray
 from .basic import Q_MLI, Q_AG, Q_En, Q_CI, Q_EI, SF, Q_SF, Q_PSNR, Q_CC, Q_SCD, Q_MI
 from .info import Q_ABF, Q_NABF, Q_VIFF, Q_M, Q_NCIE, Q_NMI, Q_CE, Q_TE, Q_TE_Nava
@@ -44,6 +45,10 @@ METRICS = {
     "AG_VIFB": (AG_VIFB, False), "VIF_Sheikh": (VIF_Sheikh, True),
     "WLC": (WLC, True),
 }
+
+# The images each metric reads, where that is not (A, B, F) / (F) from METRICS: evaluate() calls WLC
+# with its default ir="A", so only the infrared source A and F.
+_USES = {"WLC": "AF"}
 
 # Ready-made metric groups (Liu et al., TPAMI 2012 taxonomy, plus image statistics).
 PRESETS = {
@@ -140,11 +145,14 @@ def check_range(*images):
 def evaluate(A, B, F, names=None, check=True):
     """Compute the requested metrics (a list of names or a PRESETS key; default: all).
 
-    With check=True (default) a ScaleMismatchWarning is emitted when an image looks
-    normalised to [0, 1]; see check_range()."""
+    Raises ValueError, naming the shapes, if an input the requested metrics use is a colour
+    (H, W, 3) array or the inputs differ in shape. With check=True (default) a
+    ScaleMismatchWarning is emitted when an image looks normalised to [0, 1]; see check_range()."""
     if isinstance(names, str):
         names = PRESETS[names]
     names = names or list(METRICS)
+    used = set("F").union(*(_USES.get(n, "ABF" if METRICS[n][1] else "F") for n in names))
+    _check_images("evaluate", **{k: x for k, x in zip("ABF", (A, B, F)) if k in used})
     if check:
         check_range(A, B, F)
     out = {}

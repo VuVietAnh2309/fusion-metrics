@@ -7,6 +7,7 @@ Q_CB.m  Chen & Blum 2009 (local contrast preservation with a CSF band-pass filte
 """
 import numpy as np
 
+from ._checks import full_reference
 from ._matlab import as_double, blkproc, filter2_same, freqspace_meshgrid, im2double, mround
 
 
@@ -25,6 +26,7 @@ def _csf_filter(img, H):
 
 
 # ---------------------------------------------------------------- Q_CV.m (Chen & Varshney 2007)
+@full_reference
 def Q_CV(A, B, F):
     """Chen-Varshney metric (Q_CV.m): CSF-filtered squared differences between each source and F
     in 16x16 blocks, weighted by the block's Sobel edge energy (alpha = 5). Lower is better.
@@ -62,6 +64,7 @@ def _gaussian31(sigma):
     return np.exp(-(x * x + y * y) / (2 * sigma * sigma)) / (2 * np.pi * sigma * sigma)
 
 
+@full_reference
 def Q_CB(A, B, F):
     """Chen-Blum metric (Q_CB.m): preservation of CSF-filtered local contrast, k=h=1, p=3, q=2,
     Z=1e-4, Gaussians sigma 2 and 4. Higher is better."""

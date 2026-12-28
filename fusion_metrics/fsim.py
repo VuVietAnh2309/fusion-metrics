@@ -4,6 +4,7 @@
 with phasecong2 and lowpassfilter exactly as in the .m file."""
 import numpy as np
 
+from ._checks import full_reference
 from ._matlab import as_double, conv2_same
 
 
@@ -115,6 +116,7 @@ def _fsim(ref, dis):
     return np.sum(GSim * PCSim * PCm) / np.sum(PCm)
 
 
+@full_reference
 def Q_FSIM(A, B, F):
     """Feature similarity for fusion (Q_FSIM.m / FSIM_TB): mean of FSIM(F, A) and FSIM(F, B)."""
     return float((_fsim(F, A) + _fsim(F, B)) / 2)

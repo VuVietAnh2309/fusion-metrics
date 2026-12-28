@@ -8,9 +8,11 @@ VIF_Sheikh(A,B,F) = VIF_Sheikh.m (vifp_mscale(A,F) + vifp_mscale(B,F), Sheikh & 
 """
 import numpy as np
 
+from ._checks import full_reference, no_reference
 from ._matlab import as_double, filter2_valid, fspecial_gaussian
 
 
+@no_reference
 def AG_VIFB(F):
     F = as_double(F)
     r, c = F.shape
@@ -50,6 +52,7 @@ def _vifp_mscale(ref, dist):
     return num / den
 
 
+@full_reference
 def VIF_Sheikh(A, B, F):
     return float(_vifp_mscale(A, F) + _vifp_mscale(B, F))
 

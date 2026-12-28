@@ -4,6 +4,7 @@
 Argument order (A, B, F)."""
 import numpy as np
 
+from ._checks import full_reference
 from ._matlab import (as_double, conv2_same, filter2_valid, fspecial_gaussian, imfilter_corr_symmetric, imhist,
                       joint_hist, mround, to_uint8)
 
@@ -21,6 +22,7 @@ def _sobel_ga(p):
     return g, a
 
 
+@full_reference
 def Q_ABF(A, B, F):
     """Gradient-based fusion quality Q^{AB/F} (Q_ABF.m)."""
     Tg, kg, Dg = 0.9994, -15, 0.5
@@ -45,6 +47,7 @@ def Q_ABF(A, B, F):
 
 
 # ---------------------------------------------------------------- Q_NABF.m (Kumar's modification)
+@full_reference
 def Q_NABF(A, B, F):
     """Fusion artifacts N_{AB/F} (Q_NABF.m, B. K. Shreyamsha Kumar's modified definition):
     share of the weighted edge strength where F has stronger gradients than both sources and
@@ -120,6 +123,7 @@ def _vid_vind_g(ref, dist, sq):
     return num, den, G
 
 
+@full_reference
 def Q_VIFF(A, B, F):
     """Visual information fidelity for fusion, VIFF (Han et al., 2013; Q_VIFF.m), grayscale."""
     sq = 0.005 * 255 * 255
@@ -159,6 +163,7 @@ def _dwt2_haar(x):
     return cA, cH, cV, cD
 
 
+@full_reference
 def Q_M(A, B, F):
     """Multiscale wavelet edge-preservation metric Q_M (Q_M.m, 2-level Haar)."""
     alpha = np.array([2 / 3, 1 / 3])
@@ -197,6 +202,7 @@ def _ncc(a, b):
     return Hx / np.log2(b_) + Hy / np.log2(b_) - Hxy / np.log2(b_)
 
 
+@full_reference
 def Q_NCIE(A, B, F):
     """Nonlinear correlation information entropy (Q_NCIE.m)."""
     a, b, f = _normalize1(A), _normalize1(B), _normalize1(F)
@@ -223,6 +229,7 @@ def _mutual_info(im1, im2):
     return H_x + H_y - H_xy, H_xy, H_x, H_y
 
 
+@full_reference
 def Q_NMI(A, B, F):
     """Normalized mutual information 2*[MI(A,F)/(H(A)+H(F)) + MI(B,F)/(H(B)+H(F))]
     (Q_NMI.m; inputs min-max normalised and rounded to 0..255 by normalize1)."""
@@ -250,6 +257,7 @@ def _kl(hP, hF):
     return float(np.sum(hP[mask] * np.log2(hP[mask] / np.maximum(hF[mask], 1e-12))))
 
 
+@full_reference
 def Q_CE(A, B, F):
     """Cross entropy 0.5*[D_KL(h_A||h_F) + D_KL(h_B||h_F)] of the 256-bin histograms
     (Q_CE.m; lower is better)."""
@@ -277,6 +285,7 @@ def _tsallis_mi(X, Y, q):
     return (1 / (1 - q)) * (1 - np.sum((p ** q) / ((px[i] * py[k]) ** (q - 1))))
 
 
+@full_reference
 def Q_TE(A, B, F, q=1.85):
     """Tsallis-entropy mutual information I_q(A,F) + I_q(B,F) (Q_TE.m, Cvejic et al. 2006, eq. 9,
     default q = 1.85)."""
@@ -284,6 +293,7 @@ def Q_TE(A, B, F, q=1.85):
     return float(_tsallis_mi(a, f, q) + _tsallis_mi(b, f, q))
 
 
+@full_reference
 def Q_TE_Nava(A, B, F, q=0.43137):
     """Tsallis-entropy fusion metric, Nava et al. normalisation (Q_TE_Nava.m)."""
     a, b, f = (to_uint8(as_double(X)).astype(np.int64) for X in (A, B, F))

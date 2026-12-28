@@ -10,6 +10,7 @@ compares with bSub and normalises again.
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+from ._checks import full_reference
 from ._matlab import as_double
 
 
@@ -141,6 +142,7 @@ def _fmi_pairs(xn, fn):
     return np.where(mi == 0, 0.0, 2 * mi / np.where(mi == 0, 1.0, xE + fE))
 
 
+@full_reference
 def Q_FMI(A, B, F, feature="edge", w=3, chunk=20000):
     """Feature mutual information (Q_FMI.m). Default feature 'edge' (MATLAB edge()), w = 3."""
     A, B, F = as_double(A), as_double(B), as_double(F)
