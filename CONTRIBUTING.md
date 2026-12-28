@@ -31,7 +31,9 @@ list the `.m` files in `matlab/` that still need a Python port. Comment on one b
 1. **Port line by line.** Keep the `.m` file's function name and argument order (`Q_X(A, B, F)`, or `Q_X(F)` for
    no-reference metrics). Reproduce MATLAB semantics with the helpers in `fusion_metrics/_matlab.py`
    (`conv2_same`, `filter2_valid`, `fspecial_gaussian`, `mround`, `to_uint8`, …) rather than "equivalent" NumPy/SciPy
-   calls — they often differ at borders or for even-sized kernels.
+   calls — they often differ at borders or for even-sized kernels. Decorate the function with `@full_reference` or
+   `@no_reference` from `fusion_metrics/_checks.py`, so a colour image or images of different shapes get a clear
+   error; `tests/test_input_checks.py` checks this for every entry of `METRICS`.
 2. **Register it** in `METRICS` (and, if it fits, a `PRESETS` group) in `fusion_metrics/__init__.py`, and add a row to
    the metric table in `README.md` with the original paper.
 3. **Add reference values.** With GNU Octave (see *Verification* in the README):

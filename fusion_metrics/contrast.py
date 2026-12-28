@@ -7,6 +7,7 @@ WLC(A, B, F, ir="A") = WLC.m  (Wang, Xie & Li, arXiv:2512.15211) — EXPERIMENTA
 import numpy as np
 from scipy.ndimage import binary_dilation
 
+from ._checks import check_images
 from ._matlab import as_double
 
 
@@ -38,10 +39,9 @@ def WLC(A, B, F, ir="A", eps=1e-6):
     than their surroundings."""
     if ir not in ("A", "B"):
         raise ValueError('ir must be "A" or "B"')
+    check_images("WLC", **{ir: A if ir == "A" else B, "F": F})    # only the infrared source and F are used
     I = as_double(A if ir == "A" else B)
     F = as_double(F)
-    if I.shape != F.shape:
-        raise ValueError(f"size mismatch: infrared {I.shape} vs fused {F.shape}")
     obj = I >= _prctile(I, 98)
     bg = binary_dilation(obj, structure=np.ones((5, 5), bool)) & ~obj
     if not bg.any():
