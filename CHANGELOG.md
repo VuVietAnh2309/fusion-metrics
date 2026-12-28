@@ -15,9 +15,10 @@ All notable changes to this project are documented here. The format follows
 - `examples/quickstart.ipynb`: the stored outputs come from 1.6.1 (they were from 1.4.0), so the comparison table
   shows all 36 metrics including `WLC`; the other 35 values are unchanged. The ↑/↓ arrows come from `fm.DIRECTION`,
   a note explains `WLC`, and the install cell asks for `fusion-metrics>=1.5`.
-- README.vi.md is now a full Vietnamese translation of README.md (it was a short summary that sent readers to the
-  English README): the metric table, presets, CLI, PyTorch, conventions, verification, repository layout, roadmap and
-  the BibTeX entry with version 1.6.1. Metric names, CLI flags and code stay in English.
+- README.vi.md and README.zh.md are now full translations of README.md (they were short summaries that sent readers
+  to the English README): the metric table, presets, CLI, PyTorch, conventions, verification, repository layout,
+  roadmap and the BibTeX entry with version 1.6.1. Metric names, CLI flags and code stay in English. README.zh.md no
+  longer says that 9 metrics are still on the roadmap, and its preset table lists every preset in full.
 
 ## [1.6.1] — 2026-12-20
 
