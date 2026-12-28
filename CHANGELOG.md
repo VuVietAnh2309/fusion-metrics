@@ -7,6 +7,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- README: the self-test's largest relative error is 2.1e-12 (`Q_H`, not 1.7e-12), and the four ill-conditioned checks
+  with a looser tolerance (`RELAXED` in `verify/selftest.py`: `Q_CB` on three cases, `Q_VIFF` on one) are named; the
+  self-test takes under a minute, not ~20 s; the CLI's `--metrics`; the roadmap counts 36 ported metrics
+  (`matlab/` and `matlab_added/`); the BibTeX entry gives version 1.6.1 like `CITATION.cff` (CONTRIBUTING.md: bump it
+  with each release); the `examples/compare_methods.py` link also works on PyPI. No metric values changed.
+- `examples/quickstart.ipynb`: the stored outputs come from 1.6.1 (they were from 1.4.0), so the comparison table
+  shows all 36 metrics including `WLC`; the other 35 values are unchanged. The ↑/↓ arrows come from `fm.DIRECTION`,
+  a note explains `WLC`, and the install cell asks for `fusion-metrics>=1.5`.
+- README.vi.md and README.zh.md are now full translations of README.md (they were short summaries that sent readers
+  to the English README): the metric table, presets, CLI, PyTorch, conventions, verification, repository layout,
+  roadmap and the BibTeX entry with version 1.6.1. Metric names, CLI flags and code stay in English. README.zh.md no
+  longer says that 9 metrics are still on the roadmap, and its preset table lists every preset in full.
 - New `docs/FAQ.md`: installing and scoring one triple, which metrics to report for infrared–visible fusion (the
   `ivif` preset), why numbers differ from a paper or MATLAB (bits vs nats, gray conversion, scale), why `Q_ABF` can
   be tiny (`ScaleMismatchWarning`), which metrics are lower-is-better (`fm.DIRECTION`), and why MATLAB is not
